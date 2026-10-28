@@ -1,0 +1,16 @@
+name: equivariant-plasticity
+channels: 
+  - conda-forge
+dependencies: 
+  - python=3.12
+  - numpy
+  - pandas
+  - matplotlib
+  - pyyaml
+  - tqdm
+  - jupyter
+  - pip
+  - pip: 
+      - torch
+      - gymnasium
+      - rliable
