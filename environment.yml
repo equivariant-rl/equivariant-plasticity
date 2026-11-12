@@ -9,8 +9,9 @@ dependencies:
   - pyyaml
   - tqdm
   - jupyter
+  - pytest
+  - pytorch
   - pip
   - pip: 
-      - torch
-      - gymnasium
+      - gymnasium>=1.0,<2.0
       - rliable
