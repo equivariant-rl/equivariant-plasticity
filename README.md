@@ -8,9 +8,9 @@ CS 5180 Reinforcement Learning project - Angie McGraw, Melanie Man, Mose Norman.
 
 | File | Algorithm | Type | Owner | 
 |---|---|---|---|
-| `src/algorithms/ppo.py` | PPO | On-policy policy gradient | TBD | 
-| `src/algorithms/pqn.py` | PQN | Off-policy value-based (no target network) | TBD |
-| `src/algorithms/sac_discrete.py` | Discrete SAC | Off-policy actor-critic | TBD |
+| `src/algorithms/ppo.py` | PPO | On-policy policy gradient | Mose Norman | 
+| `src/algorithms/pqn.py` | PQN | Off-policy value-based (no target network) | Angie McGraw |
+| `src/algorithms/sac_discrete.py` | Discrete SAC | Off-policy actor-critic | Melanie Man |
 
 ## Project structure
 ```
