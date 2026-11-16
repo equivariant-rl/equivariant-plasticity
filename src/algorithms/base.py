@@ -151,3 +151,18 @@ class Algorithm(ABC):
                 net(x, return_acts = True).
         """
         ...
+
+    def optimizers(self) -> list: 
+        """
+        Returns every torch optimizer the algorithm uses, so interventions such as ReDo
+        can reset optimizer state for reinitialized weights. 
+
+        Algorithms override this.
+
+        Args: 
+            None
+
+        Returns: 
+            list: torch optimizers (empty by default).
+        """
+        return []
