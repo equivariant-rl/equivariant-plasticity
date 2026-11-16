@@ -1,0 +1,9 @@
+env_id: CartPole-v1
+algo: random
+network: equivariant
+n_tasks: 3
+steps_per_task: 1000
+diag_every: 500
+log_every: 500
+num_envs: 2
+seed: 0

@@ -1,0 +1,185 @@
+"""
+The training loop, shared by every algorithm.
+"""
+
+from __future__ import annotations 
+import os
+import numpy as np
+import torch
+
+from src.algorithms import make_algorithm
+from src.config import Config
+from src.diagnostics import compute_diagnostics
+from src.envs import SYMMETRIES, MultiEnv, TaskClock, sample_task_sequence
+from src.logger import Logger
+from src.utils import set_seed
+
+def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
+    """
+    Collects a fixed batch of observations by running a random policy on the
+    nominal task. 
+
+    Using the same states for every run of an environment makes diagnostics 
+    comaprable across algorithms and network kinds. 
+
+    Args: 
+        cfg (Config): experiment configuration (env_id and task settings are used).
+        n_states (int): number of observations to collect.
+        seed (int): seed for both the environment and the random policy.
+
+    Returns: 
+        torch.Tensor: observations, shape [n_states, obs_dim], float32.
+    """
+    # A one-task sequence is just the nominal environment
+    tasks = sample_task_sequence(cfg.env_id, 1, cfg.task_seed, cfg.change_reward)
+
+    # Use a single environemnt with an infinite step budget so the task never switches
+    env = MultiEnv(cfg.env_id, TaskClock(tasks, 10**9), 1, seed) 
+
+    # Local RNG to isolate reference collection from global state
+    rng = np.random.default_rng(seed)
+
+    # Unpack batch dimension (num_envs = 1) to store raw 1D observations
+    states = [env.reset()[0]]
+
+    # Look up the discrete aciton space size for the configured environment
+    n_actions = SYMMETRIES[cfg.env_id].n_actions
+
+    # Step through the nominal environment using a uniform random policy until n_states
+    # are gathered
+    while len(states) < n_states: 
+        # Sample a single random action (batch size 1) and advance the environment
+        res, _ = env.step(rng.integers(n_actions, size = 1))
+
+        # Unpack the batch dimension and record the resulting observation 
+        states.append(res["next_obs"][0])
+
+    # Stack the collected 1D arrays into a [n_states, obs_dim] float32 tensor.
+    return torch.as_tensor(np.stack(states), dtype = torch.float32)
+
+def run(cfg: Config) -> str: 
+    """
+    Runs one full continual-learning environment: 
+        Builds the task sequence, environments, algorithm, and logger, then 
+        loops act -> step -> observe -> update 
+        until the clockl reaches the end of the last task. 
+
+        Logs episodes, training metrics, and diagnostics.
+
+    Args: 
+        cfg (Config): validated experiment configuration.
+
+    Returns: 
+        str: path of the folder containing this run's logs.
+    """
+    # Validate hyperparameters
+    cfg.validate()
+
+    # Seed all RNGs for reproducibility
+    set_seed(cfg.seed) 
+
+    # Look up action/observation space specs and symmetries for this environment
+    sym = SYMMETRIES[cfg.env_id]
+
+    # Sample the sequence of non-stationary tasks 
+    tasks = sample_task_sequence(cfg.env_id, cfg.n_tasks, cfg.task_seed, cfg.change_reward)
+
+    # set up the step-based task scheduler
+    clock = TaskClock(tasks, cfg.steps_per_task) 
+
+    # Initialize vectorized parallel environments driven by the shared task clock
+    envs = MultiEnv(cfg.env_id, clock, cfg.num_envs, cfg.seed) 
+
+    # Initialize experiment logger
+    logger = Logger(os.path.join(cfg.out_dir, cfg.run_name), cfg)
+
+    # Initalize the fixed evaluation states
+    ref_states = collect_reference_states(cfg, cfg.diag_states)
+
+    # Initialize the RL algorithm
+    algo = make_algorithm(cfg, sym, cfg.seed)
+
+    def log_diagnostics(step, task): 
+        """
+        Measures every network the algorithm exposes on the fixed reference states 
+        and writes one diagnostics record per network. 
+
+        Args: 
+            step (int): current global environment step.
+            task (int): task id to label the record with.
+
+        Returns: 
+            None
+        """
+        # Iterate over all exposed models
+        for name, net in algo.networks().items():
+            # Compute representation and metrics on the fixed reference batch
+            d = compute_diagnostics(net, ref_states) 
+            logger.log("diagnostics", {"global_step": step, 
+                                       "task_id": task, 
+                                       "net": name, 
+                                       **d})
+
+    # Reset evironments to get intiial observations
+    obs = envs.reset()
+
+    # Initialize tracking variables
+    cur_task = clock.task_id
+    next_diag, next_log, last_metrics = cfg.diag_every, cfg.log_every, {}
+
+    # Record initial (i.e. untrained) network diagnostics at step 0
+    log_diagnostics(0, cur_task) 
+
+    while not clock.done: 
+        # 1) the algorithm picks actions, 2) the envs advance one step (the clock ticks
+        # by num_envs)
+        action = algo.choose_action(obs) 
+        res, episodes = envs.step(action) 
+
+        # 3) hand the transition back; the next_obs is the true next obs (needed to 
+        # bootstrap)
+        algo.observe(dict(obs = obs, action = action, reward = res["reward"],
+                          terminated = res["terminated"], 
+                          truncated = res["truncated"],
+                          next_obs = res["real_next_obs"]))
+
+        # 4) the algorithm decides whether to do a gradient step now
+        metrics = algo.update()
+        # Keep the most recent update stats so scheduled logs always have data
+        if metrics: 
+            last_metrics = metrics
+
+        # Advance observation state and read the updated global step counter
+        obs = res["next_obs"]
+        step = clock.global_step
+
+        # Log finished episodes (unshaped returns, cut flag marks task-boundary truncations)
+        for ep in episodes: 
+            logger.log("episodes", {**ep, "global_step": step})
+        
+        # Log the latest training metrics on a fixes step schedule
+        if step >= next_log: 
+            if last_metrics: 
+                logger.log("train", {"global_step": step, "task_id": cur_task, **last_metrics})
+
+            next_log += cfg.log_every
+
+        # Diagnostics on a fixed schedule; labeled with the task that just run, which 
+        # matters for the snapshot taken exactly at a task boundary
+        if step >= next_diag: 
+            log_diagnostics(step, cur_task) 
+            next_diag += cfg.diag_every
+
+        # Detect a task switch
+        # for the fresh-agent reference, restart from scratch 
+        if clock.task_id != cur_task: 
+            cur_task = clock.task_id
+            print(f"{cfg.run_name}] task {cur_task + 1}/{cfg.n_tasks} at step {step}")
+
+            # Re-instantiate the algorithm with a task-offset if running the fresh-agent baseline
+            if cfg.fresh_per_task:
+                algo = make_algorithm(cfg, sym, cfg.seed + 1000 * cur_task)
+
+    # Flush any buffered log records and close file handles
+    logger.close()
+    return logger.run_dir
