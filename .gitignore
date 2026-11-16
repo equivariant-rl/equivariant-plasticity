@@ -222,3 +222,4 @@ __marimo__/
 results/
 *.pt
 wandb/
+.DS_Store
