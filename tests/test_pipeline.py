@@ -11,6 +11,9 @@ import pytest
 from src.config import Config
 from src.envs import MultiEnv, TaskClock, sample_task_sequence
 from src.runner import run
+from src.algorithms import ALGORITHMS, make_algorithm
+from src.envs import SYMMETRIES
+from src.algorithms.base import Algorithm
 
 def _read(path):
     """
@@ -165,3 +168,110 @@ def test_load_config_with_overrides(tmp_path):
     # A misspelled key must fail loudly instead of being silently ignored
     with pytest.raises(ValueError):
         load_config(str(p), {"str_per_task": 1})
+
+# Exclude the non-learning "random" baseline so parametrized tests only cover
+# trainable algorithms
+TRAINABLE = [n for n in ALGORITHMS if n != "random"]
+
+@pytest.mark.parametrize("name", TRAINABLE)
+def test_trainable_algorithms_expose_optimizers(name): 
+    """
+    Verify that every trianbale algorithm instantiates and returns valid 
+    PyTorch-like optimizers.
+
+    Confirms optimizers() returns a non-empty collection where each item exposes parameters.
+
+    Args: 
+        name (str): registered name of the trainable algorithms under test. 
+
+    Returns: 
+        None: assertions fail the test if optimizer validation does not pass.
+    """
+    # Use a small env count to keep instantiation fast while exercising multi-env setup
+    cfg = Config(algo=name, num_envs=2)
+    algo = make_algorithm(cfg, SYMMETRIES[cfg.env_id], 0)
+    opts = algo.optimizers()
+    assert len(opts) > 0
+    assert all(hasattr(o, "param_groups") for o in opts)
+
+def test_config_validation_new_fields():
+    """
+    Verify that invalid values for new network and intervention config fields 
+    raise ValueError. 
+
+    Tests invalid actor network types, invalid intervention strategies, and 
+    non-positive intervals.
+
+    Args: 
+        None.
+    
+    Returns: 
+        None: assertions fail the test if expected ValueError exceptions are 
+        not raised.
+    """
+    with pytest.raises(ValueError):
+        Config(network_actor="invalid").validate()
+    with pytest.raises(ValueError):
+        Config(intervention="invalid").validate()
+    # ReDo requires a positive step interval between resets.
+    with pytest.raises(ValueError):
+        Config(intervention="redo", intervention_every=0).validate()
+
+def test_run_names_distinguish_ablations():
+    """
+    Verify that distinct ablation configurations produce unique run names.
+
+    Constructs default and modified Config variants and asserts all generated 
+    names are distinct.
+
+    Args: 
+        None
+
+    Returns: 
+        None
+    """
+    names = {
+        Config().run_name,
+        Config(network_actor="equivariant").run_name,
+        Config(network_critic="equivariant").run_name,
+        Config(layer_norm=True).run_name,
+        Config(hidden=90).run_name,
+        Config(intervention="redo", intervention_every=1000).run_name,
+    }
+    assert len(names) == 6
+
+class _Tester(Algorithm):
+    """
+    Minimal concrete algorithm, only used to test build_net.
+
+    Provide no-op or empty implementations for abstract methods unrelated to
+    the network construction.
+    """
+    def choose_action(self, obs, deterministic=False): ...
+    def observe(self, tr): ...
+    def update(self): return {}
+    def networks(self): return {}
+
+def test_build_net_respects_per_role_override():
+    """
+    Verify that build_net respects per-role network overrides while falling back
+    to default config.
+
+    Compares mixed actor/critic network configurations against pure standard and
+    equivariant baselines.
+
+    Args: 
+        None
+
+    Returns: 
+        None
+    """
+    sym = SYMMETRIES["CartPole-v1"]
+    std = _Tester(Config(network="standard"), sym, 0)
+    eqv = _Tester(Config(network="equivariant"), sym, 0)
+    mix = _Tester(Config(network="standard", network_actor="equivariant"), sym, 0)
+
+    # actor takes the override, critic falls back to c.network
+    assert type(mix.build_net("action")) is type(eqv.build_net("action"))
+    assert type(mix.build_net("value")) is type(std.build_net("value"))
+    assert type(mix.build_net("action")) is not type(mix.build_net("value"))
