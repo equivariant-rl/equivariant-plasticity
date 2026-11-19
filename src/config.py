@@ -33,6 +33,10 @@ class Config:
     log_every: int = 1_000                              # global steps between training-metric log lines
     out_dir: str = "results"
     algo_kwargs: dict = field(default_factory=dict)     # algorithm-specific hyperparameters (i.e. lr, gamma, ...)
+    network_actor: str | None = None                    # overrides 'network' for output = "action"
+    network_critic: str | None = None                   # overrides 'network' for output = "value"
+    intervention: str | None = None                     # None | "redo"
+    intervention_every: int = 0                         # global steps between interventions (0 = never)
 
     @property
     def run_name(self) -> str: 
@@ -52,12 +56,16 @@ class Config:
         if self.name: 
             return self.name
 
-        # Build base ta combining environment, algorithm choice, and network architecture
+        # Build base tags combining environment, algorithm choice, and network architecture
         tags = f"{self.env_id}_{self.algo}_{self.network}"
-        # Append flags for reflection augmentation or fresh initialization per task, if enabled
+        tags += f"-a{self.network_actor[:3]}" if self.network_actor else ""
+        tags += f"-c{self.network_critic[:3]}" if self.network_critic else ""
+        tags += "_ln" if self.layer_norm else ""
+        tags += f"_h{self.hidden}" if self.hidden != 64 else ""
+        tags += f"_{self.intervention}" if self.intervention else ""
         tags += "_aug" if self.augment else ""
         tags += "_fresh" if self.fresh_per_task else ""
-        # Append seed to form the final unique run folder name
+
         return f"{tags}_s{self.seed}"
 
     def validate(self): 
@@ -85,6 +93,17 @@ class Config:
         if self.steps_per_task % self.diag_every:
             raise ValueError("steps_per_task must be divisible by diag_every "
                              "(so a diagnostic lands exactly at each task boundary)")
+
+        for k in (self.network_actor, self.network_critic):
+            if k is not None and k not in ("standard", "equivariant"):
+                raise ValueError(f"unknown network '{k}'")
+
+        if self.intervention not in (None, "redo"):
+            raise ValueError(f"unknown intervention '{self.intervention}'")
+        if self.intervention and self.intervention_every <= 0:
+            raise ValueError("intervention_every must be > 0 when an intervention is set")
+        if self.intervention_every % self.num_envs: 
+            raise ValueError("intervention_every must be divisible by num_envs")
 
 def load_config(path: str, overrides: dict | None = None) -> Config:
     """

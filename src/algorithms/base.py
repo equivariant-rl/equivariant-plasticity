@@ -1,14 +1,22 @@
 """
 Baseline for the algorithms. Each algorithm should implement: 
 
-    act(obs)        obs [N, obs_dim] float32 -> int actions [N]
+    choose_action(obs, deterministic = False)        
+                    obs [N, obs_dim] float32 -> int actions [N]
     observe(tr)     tr = dict(obs, action, reward, terminated, truncated, next_obs) 
     update()        called after every env step, return dict of scalar metrics
-    networrs()      {name: nn.Module} for diagnostics, each supports net(x, return_acts = True)
+                    ({} when no gradient step happened)
+    networks()      {name: nn.Module} for diagnostics, each supports net(x, return_acts = True)
+
+And should override: 
+
+    optimizers()    list of every torch optimizer the algorithm uses, so ReDo can reset
+                    optimizer state. Must be non-empty for any algorithm that trains
 
 Networks are built with self.build_net("action" | "value").
 Hyperparameters live in cfg.algo_kwargs.
 If cfg.augment is True, use self.reflect(tr) to get the mirrored transition.
+Bootstrap with (1 - terminated), not (1 - truncated).
 """
 
 from __future__ import annotations
@@ -58,9 +66,17 @@ class Algorithm(ABC):
         # Local alias to keep the factory call readable
         c = self.cfg
 
+        # Per-role override for the equivariance-location ablation; 
+        # falls back to c.network
+        kind = c.network 
+        if output == "action" and getattr(c, "network_actor", None):
+            kind = c.network_actor
+        elif output == "value" and getattr(c, "network_critic", None):
+            kind = c.network_critic
+
         # Instantiate the configured architecture (e.g., MLP or equivariant net)
         # using global hyperparameters
-        return make_network(c.network, self.sym, output, hidden = c.hidden, n_layers = c.n_layers, 
+        return make_network(kind, self.sym, output, hidden = c.hidden, n_layers = c.n_layers, 
                             activation = c.activation, layer_norm = c.layer_norm) 
 
     def reflect(self, tr: dict) -> dict: 
