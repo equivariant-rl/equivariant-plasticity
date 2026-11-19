@@ -139,3 +139,29 @@ def test_multienv_truncates_at_task_boundary():
 
     # Check that the underlying sub-environment has switched to task index 1 after auto-reset
     assert env.envs[0]._applied == 1
+
+def test_load_config_with_overrides(tmp_path):
+    """
+    Checks that a YAMl file is laoded, command-line overrides over file values, 
+    and mispelled keys are rejected.
+
+    Args: 
+        tmp_path: pytest-provided temporary directory for the YAML file.
+    
+    Returns: 
+        None
+    """
+    from src.config import load_config
+
+    # Write a small config file with three settings
+    p = tmp_path / "c.yaml"
+    p.write_text("algo: random\nsteps_per_task: 1000\ndiag_every: 500\n")
+
+    # Overrides are applied on top of whatever the file says
+    cfg = load_config(str(p), {"network": "equivariant", "seed": 3})
+    assert cfg.steps_per_task == 1000                       # taken from the file
+    assert cfg.network == "equivariant" and cfg.seed == 3    # overrides applied
+
+    # A misspelled key must fail loudly instead of being silently ignored
+    with pytest.raises(ValueError):
+        load_config(str(p), {"str_per_task": 1})
