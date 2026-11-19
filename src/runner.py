@@ -174,7 +174,7 @@ def run(cfg: Config) -> str:
         # for the fresh-agent reference, restart from scratch 
         if clock.task_id != cur_task: 
             cur_task = clock.task_id
-            print(f"{cfg.run_name}] task {cur_task + 1}/{cfg.n_tasks} at step {step}")
+            print(f"[{cfg.run_name}] task {cur_task + 1}/{cfg.n_tasks} at step {step}")
 
             # Re-instantiate the algorithm with a task-offset if running the fresh-agent baseline
             if cfg.fresh_per_task:
