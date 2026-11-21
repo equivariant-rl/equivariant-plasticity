@@ -51,14 +51,18 @@ class Algorithm(ABC):
         # Cache number of parallel environments for buffer/batch sizing
         self.num_envs = cfg.num_envs  
 
-    def build_net(self, output: str = "action"):
+    def build_net(self, output: str = "action", role: str | None= None):
         """
         Builds a network of the kind the config asks for (standard or equivariant) 
         with the configured width, depth, activation, and LayerNorm.
 
         Args: 
-            output (str): "action" ofr logits/Q-values [B, n_actions], 
-            "value" for V(s) [B, 1].
+            output (str): "action" for logits/Q-values [B, n_actions], 
+                "value" for V(s) [B, 1].
+            role (str | None): "actor" or "critic", selecting the network_actor or 
+                network_critic override. Defaults to "actor" for output="action" and 
+                "critic" for output="value". Q-networks (PQN, SAC critics) should pass 
+                role="critic".
 
         Returns: 
             nn.Module: the new network; supports net(x, return_acts = True).
@@ -66,12 +70,16 @@ class Algorithm(ABC):
         # Local alias to keep the factory call readable
         c = self.cfg
 
+        # Default role is derived from the otuput type
+        if role is None: 
+            role = "actor" if output == "action" else "critic"
+
         # Per-role override for the equivariance-location ablation; 
         # falls back to c.network
         kind = c.network 
-        if output == "action" and getattr(c, "network_actor", None):
+        if role == "actor" and c.network_actor:
             kind = c.network_actor
-        elif output == "value" and getattr(c, "network_critic", None):
+        elif role == "critic" and c.network_critic:
             kind = c.network_critic
 
         # Instantiate the configured architecture (e.g., MLP or equivariant net)

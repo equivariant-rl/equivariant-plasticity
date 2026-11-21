@@ -75,6 +75,10 @@ def run(cfg: Config) -> str:
     # Validate hyperparameters
     cfg.validate()
 
+    # Interventions are configurable but the runner does not apply them yet
+    if cfg.intervention:
+        raise NotImplementedError("intervention is configured but the runner does not apply it yet")
+
     # Seed all RNGs for reproducibility
     set_seed(cfg.seed) 
 

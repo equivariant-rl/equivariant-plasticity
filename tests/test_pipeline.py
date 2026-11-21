@@ -275,3 +275,21 @@ def test_build_net_respects_per_role_override():
     assert type(mix.build_net("action")) is type(eqv.build_net("action"))
     assert type(mix.build_net("value")) is type(std.build_net("value"))
     assert type(mix.build_net("action")) is not type(mix.build_net("value"))
+
+def test_built_net_role_argument():
+    """
+    Checks that an action-output netowrk built with role="critic" follows network_critic,
+    while the default (actor) role keeps following the base network setting.
+
+    Args: 
+        None
+
+    Returns: 
+        None
+    """
+    sym = SYMMETRIES["CartPole-v1"]
+    a = _Tester(Config(network="standard", network_critic="equivariant"), sym, 0)
+    eqv = _Tester(Config(network="equivariant"), sym, 0)
+    std = _Tester(Config(network="standard"), sym, 0)
+    assert type(a.build_net("action", role="critic")) is type(eqv.build_net("action"))
+    assert type(a.build_net("action")) is type(std.build_net("action"))
