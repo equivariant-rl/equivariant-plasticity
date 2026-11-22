@@ -14,6 +14,9 @@ from src.envs import SYMMETRIES, MultiEnv, TaskClock, sample_task_sequence
 from src.logger import Logger
 from src.utils import set_seed
 
+from collections import deque
+from src.interventions import redo
+
 def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     """
     Collects a fixed batch of observations by running a random policy on the
@@ -61,10 +64,11 @@ def run(cfg: Config) -> str:
     """
     Runs one full continual-learning environment: 
         Builds the task sequence, environments, algorithm, and logger, then 
-        loops act -> step -> observe -> update 
-        until the clockl reaches the end of the last task. 
+        loops choose_action -> step -> observe -> update 
+        until the clock reaches the end of the last task. 
 
-        Logs episodes, training metrics, and diagnostics.
+    Logs episodes, training metrics, diagnostics, and (if configured)
+    intervention records.
 
     Args: 
         cfg (Config): validated experiment configuration.
@@ -75,12 +79,8 @@ def run(cfg: Config) -> str:
     # Validate hyperparameters
     cfg.validate()
 
-    # Interventions are configurable but the runner does not apply them yet
-    if cfg.intervention:
-        raise NotImplementedError("intervention is configured but the runner does not apply it yet")
-
     # Seed all RNGs for reproducibility
-    set_seed(cfg.seed) 
+    set_seed(cfg.seed)
 
     # Look up action/observation space specs and symmetries for this environment
     sym = SYMMETRIES[cfg.env_id]
@@ -127,9 +127,16 @@ def run(cfg: Config) -> str:
     # Reset evironments to get intiial observations
     obs = envs.reset()
 
+    # Rolling window of the most recent observations; ReDo measures dormancy on 
+    # these because they reflect the task the agent is currently facing
+    recent = deque(maxlen=cfg.diag_states)
+    recent.extend(obs)
+
     # Initialize tracking variables
     cur_task = clock.task_id
     next_diag, next_log, last_metrics = cfg.diag_every, cfg.log_every, {}
+    # Step of the first intervention (only used when an intervention is configured)
+    next_intervene = cfg.intervention_every
 
     # Record initial (i.e. untrained) network diagnostics at step 0
     log_diagnostics(0, cur_task) 
@@ -155,6 +162,7 @@ def run(cfg: Config) -> str:
 
         # Advance observation state and read the updated global step counter
         obs = res["next_obs"]
+        recent.extend(obs)
         step = clock.global_step
 
         # Log finished episodes (unshaped returns, cut flag marks task-boundary truncations)
@@ -165,7 +173,6 @@ def run(cfg: Config) -> str:
         if step >= next_log: 
             if last_metrics: 
                 logger.log("train", {"global_step": step, "task_id": cur_task, **last_metrics})
-
             next_log += cfg.log_every
 
         # Diagnostics on a fixed schedule; labeled with the task that just run, which 
@@ -173,6 +180,16 @@ def run(cfg: Config) -> str:
         if step >= next_diag: 
             log_diagnostics(step, cur_task) 
             next_diag += cfg.diag_every
+
+        # ReDo on a fixed schedule: reset dormant neurons in every network on the algorithm 
+        if cfg.intervention == "redo" and step >= next_intervene: 
+            batch = torch.as_tensor(np.stack(recent), dtype = torch.float32)
+            opts = algo.optimizers()
+            for name, net in algo.networks().items():
+                stats = redo(net, batch, opts, cfg.redo_tau)
+                logger.log("intervention", {"global_step": step, "task_id": cur_task, "net": name,
+                                            **{f"redo/{k}": v for k, v in stats.items()}})
+            next_intervene += cfg.intervention_every
 
         # Detect a task switch
         # for the fresh-agent reference, restart from scratch 

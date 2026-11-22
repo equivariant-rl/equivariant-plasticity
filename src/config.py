@@ -37,6 +37,7 @@ class Config:
     network_critic: str | None = None                   # overrides 'network' for output = "value"
     intervention: str | None = None                     # None | "redo"
     intervention_every: int = 0                         # global steps between interventions (0 = never)
+    redo_tau: float = 0.025                             # dormancy threshold used by ReDo
 
     @property
     def run_name(self) -> str: 
@@ -104,6 +105,9 @@ class Config:
             raise ValueError("intervention_every must be > 0 when an intervention is set")
         if self.intervention_every % self.num_envs: 
             raise ValueError("intervention_every must be divisible by num_envs")
+        
+        if self.redo_tau <= 0: 
+            raise ValueError("redo_tau must be > 0")
 
 def load_config(path: str, overrides: dict | None = None) -> Config:
     """
