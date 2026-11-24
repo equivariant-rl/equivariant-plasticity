@@ -1,0 +1,19 @@
+env_id: CartPole-v1
+algo: pqn
+network: standard
+layer_norm: true
+n_tasks: 1
+steps_per_task: 200000
+num_envs: 8
+diag_every: 10000
+log_every: 2000
+seed: 0
+algo_kwargs: 
+  lr: 0.001
+  gamma: 0.99
+  lam: 0.65
+  rollout_len: 32
+  epochs: 2
+  minibatches: 4
+  eps_decay_steps: 20000
+  eps_end: 0.05
