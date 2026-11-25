@@ -31,7 +31,7 @@ def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
         seed (int): seed for both the environment and the random policy.
 
     Returns: 
-        torch.Tensor: observations, shape [n_states, obs_dim], float32.
+        torch.Tensor: observations and their reflections, shape [2 * n_states, obs_dim], float32
     """
     # A one-task sequence is just the nominal environment
     tasks = sample_task_sequence(cfg.env_id, 1, cfg.task_seed, cfg.change_reward)
@@ -58,7 +58,16 @@ def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
         states.append(res["next_obs"][0])
 
     # Stack the collected 1D arrays into a [n_states, obs_dim] float32 tensor.
-    return torch.as_tensor(np.stack(states), dtype = torch.float32)
+    S = torch.as_tensor(np.stack(states), dtype = torch.float32)
+
+    # Look up the environment's reflection symmetry
+    sym = SYMMETRIES[cfg.env_id]
+
+    # Close the set under reflection by appending R s for every s, giving [2 * n_states, obs_dim].
+    # Standard and equivariant networks are then measured on the same inputs: the equivariant
+    # network already sees {s, R s} internally, and duplicated rows leave the dormant fraction, 
+    # srank, and erank unchanged.
+    return torch.cat([S, sym.reflect_obs(S)])
 
 def run(cfg: Config) -> str: 
     """

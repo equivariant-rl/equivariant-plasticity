@@ -7,10 +7,11 @@ pipeline runs correctly; i.e. no learning, just testing run flow).
 import json
 import numpy as np
 import pytest
+import torch
 
 from src.config import Config
 from src.envs import MultiEnv, TaskClock, sample_task_sequence
-from src.runner import run
+from src.runner import run, collect_reference_states
 from src.algorithms import ALGORITHMS, make_algorithm
 from src.envs import SYMMETRIES
 from src.algorithms.base import Algorithm
@@ -293,3 +294,34 @@ def test_built_net_role_argument():
     std = _Tester(Config(network="standard"), sym, 0)
     assert type(a.build_net("action", role="critic")) is type(eqv.build_net("action"))
     assert type(a.build_net("action")) is type(std.build_net("action"))
+
+@pytest.mark.parametrize("env_id", ["CartPole-v1", "Acrobot-v1"])
+def test_reference_states_closed_under_reflection(env_id):
+    """
+    Checks that the diagnostic reference batch holds every collected state
+    followed by its reflection, so standard and equivariant networks are 
+    measured on the same inputs. 
+
+    Args: 
+        env_id (str): environment whose reference states are collected. 
+
+    Returns: 
+        None
+    """
+    # Collect a small reference batch for this environment
+    n = 32
+    sym = SYMMETRIES[env_id]
+    X = collect_reference_states(Config(env_id=env_id), n)
+
+    # The batch holds n states plus their n reflections
+    assert X.shape == (2 * n, sym.obs_dim)
+    assert X.dtype == torch.float32
+
+    # The second half is exactly the reflection of the first half
+    assert torch.equal(X[n:], sym.reflect_obs(X[:n]))
+
+    # Reflecting the whole batch gives the same set of rows (closed under R),
+    # with the two halves swapped
+    RX = sym.reflect_obs(X)
+    assert torch.equal(RX[:n], X[n:])
+    assert torch.equal(RX[n:], X[:n])

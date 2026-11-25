@@ -29,7 +29,7 @@ class Config:
     seed: int = 0
     fresh_per_task: bool = False                        # re-initialize the agent at every task (upper-bound reference)
     diag_every: int = 5_000                             # global steps between diagnostic snapshots
-    diag_states: int = 256                              # size of the fixed reference batch for diagnostics
+    diag_states: int = 256                              # states collected for diagnostics; the reference batch also includes each state's reflection (2x rows)
     log_every: int = 1_000                              # global steps between training-metric log lines
     out_dir: str = "results"
     algo_kwargs: dict = field(default_factory=dict)     # algorithm-specific hyperparameters (i.e. lr, gamma, ...)
