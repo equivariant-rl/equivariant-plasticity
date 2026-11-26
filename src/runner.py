@@ -69,6 +69,27 @@ def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     # srank, and erank unchanged.
     return torch.cat([S, sym.reflect_obs(S)])
 
+def save_checkpoint(algo, run_dir: str, task_id: int) -> str: 
+    """
+    Saves the weights of every network the algorithm exposes at the end of one task,
+    so plasticity probes can be run offline on the network as it was at each boundary.
+
+    Args: 
+        algo (Algorithm): the agent whose networks are saved.
+        run_dir (str): this run's log folder.
+        task_id (int): the task that just finished.
+
+    Returns: 
+        str: path of the saved checkpoint file.
+    """
+    # One file per task, zero-padded so files sort in task order
+    path = os.path.join(run_dir, f"ckpt_task{task_id:02d}.pt")
+
+    # Map each network name (e.g., "q") to its weights
+    torch.save({name: net.state_dict() for name, net in algo.networks().items()}, path)
+
+    return path
+
 def run(cfg: Config) -> str: 
     """
     Runs one full continual-learning environment: 
@@ -203,12 +224,19 @@ def run(cfg: Config) -> str:
         # Detect a task switch
         # for the fresh-agent reference, restart from scratch 
         if clock.task_id != cur_task: 
+
+            # Save the agent that just finished cur_task, before it is renamed or replaced
+            save_checkpoint(algo, logger.run_dir, cur_task)
+
             cur_task = clock.task_id
             print(f"[{cfg.run_name}] task {cur_task + 1}/{cfg.n_tasks} at step {step}")
 
             # Re-instantiate the algorithm with a task-offset if running the fresh-agent baseline
             if cfg.fresh_per_task:
                 algo = make_algorithm(cfg, sym, cfg.seed + 1000 * cur_task)
+
+    # The last task never triggers a switch, so save it here
+    save_checkpoint(algo, logger.run_dir, cur_task)
 
     # Flush any buffered log records and close file handles
     logger.close()

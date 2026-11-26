@@ -325,3 +325,45 @@ def test_reference_states_closed_under_reflection(env_id):
     RX = sym.reflect_obs(X)
     assert torch.equal(RX[:n], X[n:])
     assert torch.equal(RX[n:], X[:n])
+
+@pytest.mark.parametrize("fresh", [False, True])
+def test_checkpoint_saved_at_every_task(tmp_path, fresh):
+    """
+    Checks that a run saves one checkpoint per task, and that each checkpoint
+    loads back into a freshly built network, and that the fresh-agent reference
+    really rebuilds the agent at every task switch.
+
+    Args: 
+        tmp_path: pytest-provided temporary directory for the run's logs.
+        fresh (bool): whether to run the fresh-agent reference
+
+    Returns: 
+        None
+    """
+    # A short 3-task PQN run, so there are real weights to save
+    # log_every is larger than the whole run, so no training log lands on a task
+    # boundary
+    cfg = Config(algo="pqn", network="equivariant", layer_norm=True, n_tasks=3,
+                steps_per_task=200, diag_every=100, log_every=10_000, diag_states=16,
+                num_envs=2, fresh_per_task=fresh, out_dir=str(tmp_path))
+
+    run_dir = run(cfg)
+
+    # Exactly one checkpoint per task, name by task id
+    ckpts = sorted(p.name for p in tmp_path.rglob("ckpt_task*.pt"))
+    assert ckpts == ["ckpt_task00.pt", "ckpt_task01.pt", "ckpt_task02.pt"]
+
+    # Each checkpoint holds the "q" network and loads into a fresh agent's network
+    agent = make_algorithm(cfg, SYMMETRIES[cfg.env_id], seed=0)
+    states = [torch.load(f"{run_dir}/{name}") for name in ckpts]
+    for state in states: 
+        assert set(state) == {"q"}
+        agent.networks()["q"].load_state_dict(state["q"])
+
+    # The fresh-agent reference rebuilds the agent with a new seed at every 
+    # switch so the checkpoints of later tasks must not share task 0's 
+    # first-layer weights
+    if fresh: 
+        key = next(k for k in states[0]["q"] if k.endswith("weight"))
+        assert not torch.equal(states[0]["q"][key], states[1]["q"][key])
+        assert not torch.equal(states[0]["q"][key], states[2]["q"][key])
