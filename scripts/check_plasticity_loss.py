@@ -77,7 +77,7 @@ def main():
     fig.tight_layout()
     out = os.path.join(a.root, "baseline_check.pdf")
     fig.savefig(out) 
-    print(f"\figure: {out}")
+    print(f"\nfigure: {out}")
 
 def _mean_curve(df): 
     """
