@@ -1,0 +1,12 @@
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 0 --set out_dir=$EQP_OUT/levers/long300k/continual steps_per_task=300000
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 0 --set out_dir=$EQP_OUT/levers/long300k/reinit steps_per_task=300000 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 1 --set out_dir=$EQP_OUT/levers/long300k/continual steps_per_task=300000
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 1 --set out_dir=$EQP_OUT/levers/long300k/reinit steps_per_task=300000 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 2 --set out_dir=$EQP_OUT/levers/long300k/continual steps_per_task=300000
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 2 --set out_dir=$EQP_OUT/levers/long300k/reinit steps_per_task=300000 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 0 --set out_dir=$EQP_OUT/levers/swap05/continual steps_per_task=300000 swap_prob=0.5
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 0 --set out_dir=$EQP_OUT/levers/swap05/reinit steps_per_task=300000 swap_prob=0.5 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 1 --set out_dir=$EQP_OUT/levers/swap05/continual steps_per_task=300000 swap_prob=0.5
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 1 --set out_dir=$EQP_OUT/levers/swap05/reinit steps_per_task=300000 swap_prob=0.5 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 2 --set out_dir=$EQP_OUT/levers/swap05/continual steps_per_task=300000 swap_prob=0.5
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 2 --set out_dir=$EQP_OUT/levers/swap05/reinit steps_per_task=300000 swap_prob=0.5 reinit_per_task=network
