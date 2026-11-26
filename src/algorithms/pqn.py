@@ -286,7 +286,8 @@ class PQN(Algorithm):
             a = torch.cat([a, self.sym.reflect_action(a)])
             R = torch.cat([R, R])
 
-        losses = []
+        # Track the loss and mean Q-value of every minibatch so both metrics cover the same data
+        losses, q_means = [], []
         # Total samples in epoch (I * T unaugmented, or 2*I*T with symmetry augmentation) 
         n = len(R) 
         # Alg. 1 line [11]: repeat passes over the rollout batch ("for number of epochs")
@@ -313,13 +314,13 @@ class PQN(Algorithm):
 
                 # Apply optimizer step with learning rate lr (alpha_t held constant; Alg. 1, line [14])
                 self.opt.step()
-
+                q_means.append(Q_x.mean().item())
                 losses.append(loss.item())
 
         # Return summary training statistics after completing all epochs and minibatches (Alg. 1, lines [11]-[16])
         return {
             "loss": float(np.mean(losses)),
-            "q_mean": float(Q_x.mean().item()),
+            "q_mean": float(np.mean(q_means)),
             "target_mean": float(R.mean().item()),
             "epsilon": self.epsilon(),
         }

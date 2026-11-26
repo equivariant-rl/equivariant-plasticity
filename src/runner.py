@@ -17,6 +17,11 @@ from src.utils import set_seed
 from collections import deque
 from src.interventions import redo
 
+# Reinit seed = seed + REINIT_SEED_STRIDE * task_id
+# The stride is larger than any run seed so a reinitialized network 
+# never reuses another run's initial weights.
+REINIT_SEED_STRIDE = 1000
+
 def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     """
     Collects a fixed batch of observations by running a random policy on the
@@ -92,7 +97,7 @@ def save_checkpoint(algo, run_dir: str, task_id: int) -> str:
 
 def run(cfg: Config) -> str: 
     """
-    Runs one full continual-learning environment: 
+    Runs one full continual-learning experiment: 
         Builds the task sequence, environments, algorithm, and logger, then 
         loops choose_action -> step -> observe -> update 
         until the clock reaches the end of the last task. 
@@ -133,6 +138,7 @@ def run(cfg: Config) -> str:
     # Initialize the RL algorithm
     algo = make_algorithm(cfg, sym, cfg.seed)
 
+    # Reads 'algo' when called, not when defined, so it follows reinit_per_task="agent" rebuilds.
     def log_diagnostics(step, task): 
         """
         Measures every network the algorithm exposes on the fixed reference states 
@@ -159,8 +165,8 @@ def run(cfg: Config) -> str:
 
     # Rolling window of the most recent observations; ReDo measures dormancy on 
     # these because they reflect the task the agent is currently facing
-    recent = deque(maxlen=cfg.diag_states)
-    recent.extend(obs)
+    recent_obs = deque(maxlen=cfg.diag_states)
+    recent_obs.extend(obs)
 
     # Initialize tracking variables
     cur_task = clock.task_id
@@ -192,7 +198,7 @@ def run(cfg: Config) -> str:
 
         # Advance observation state and read the updated global step counter
         obs = res["next_obs"]
-        recent.extend(obs)
+        recent_obs.extend(obs)
         step = clock.global_step
 
         # Log finished episodes (unshaped returns, cut flag marks task-boundary truncations)
@@ -213,7 +219,7 @@ def run(cfg: Config) -> str:
 
         # ReDo on a fixed schedule: reset dormant neurons in every network on the algorithm 
         if cfg.intervention == "redo" and step >= next_intervene: 
-            batch = torch.as_tensor(np.stack(recent), dtype = torch.float32)
+            batch = torch.as_tensor(np.stack(recent_obs), dtype = torch.float32)
             opts = algo.optimizers()
             for name, net in algo.networks().items():
                 stats = redo(net, batch, opts, cfg.redo_tau)
@@ -234,7 +240,7 @@ def run(cfg: Config) -> str:
             # Reinitialized-agent reference: "network" re-initializes weights + optimizer only;
             # "agent" rebuilds the whole agent
             if cfg.reinit_per_task:
-                reinit_seed = cfg.seed + 1000 * cur_task
+                reinit_seed = cfg.seed + REINIT_SEED_STRIDE * cur_task
                 if cfg.reinit_per_task == "network":
                     algo.reinit_learner(reinit_seed) 
                 else: 
