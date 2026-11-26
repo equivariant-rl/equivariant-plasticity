@@ -42,7 +42,7 @@ def _apply_cartpole(env, spec: TaskSpec):
     Returns: 
         None
     """
-    # Extract uderlying unwrapped environment instance
+    # Extract underlying unwrapped environment instance
     u = env.unwrapped
 
     # Update physical properties from task spec parameters

@@ -57,7 +57,7 @@ def _zero_optimizer_state(optimizers, param: torch.Tensor, index: tuple):
         None
     """
     for opt in optimizers: 
-        # Use .get() rather than [] so unintialized params are not inserted into opt.state
+        # Use .get() rather than [] so uninitialized params are not inserted into opt.state
         state = opt.state.get(param)
         if not state: 
             continue
@@ -99,13 +99,13 @@ def redo(net, obs: torch.Tensor, optimizers=(), tau: float = 0.025) -> dict:
     # Save current training/eval flag so we can restore exact mode after measuring
     # activations
     was_training = net.training
-    # Swtich to eval mode to disable stochastic layers (like Dropout) during measuremnt
+    # Switch to eval mode to disable stochastic layers (like Dropout) during measuremnt
     net.eval()
     # Run a single forward pass and capture intermediate post-activations per layer
     _, acts = net(obs, return_acts = True)
 
     # Restore the network to whatever mode it was in before (train or eval), so
-    # measuring dormancy never changes how the network behaves during trianing
+    # measuring dormancy never changes how the network behaves during training
     net.train(was_training) 
 
     # Total number of hidden blocks inthe underlying MLP
@@ -123,7 +123,7 @@ def redo(net, obs: torch.Tensor, optimizers=(), tau: float = 0.025) -> dict:
         # Skip layers with no dormant neurons
         if idx.numel() == 0:
             continue
-        # Get the i-th sequential block (typically [Linear, optinal LayerNorm, activation])
+        # Get the i-th sequential block (typically [Linear, optional LayerNorm, activation])
         block = mlp.blocks[i]
 
         # Each block starts with a linear layer followed by optional LayerNorm and activatio 

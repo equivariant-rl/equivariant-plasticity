@@ -15,7 +15,7 @@ those, it relies on two things:
     2. Many environments stepped in parallel (Sec. 4). One synchronous batch from 
        all of them approximates the current policy's state distribution, so stored
        history is not needed. 
-PQN "reestabilishes off-policy Q-learning as a viable alternative" to PPO. It is 
+PQN "re-establishes off-policy Q-learning as a viable alternative" to PPO. It is 
 still off-policy: the data comes from an epsilon-greedy policy, and the Bellman 
 target uses the greedy one.
 

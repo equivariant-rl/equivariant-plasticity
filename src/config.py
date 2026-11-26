@@ -88,7 +88,7 @@ class Config:
         if self.network not in ("standard", "equivariant"):
             raise ValueError(f"unknown network '{self.network}'")
 
-        # Each loop itertation advances the clock by num_envs, so boundaries must be multiples of it
+        # Each loop iteration advances the clock by num_envs, so boundaries must be multiples of it
         if self.steps_per_task % self.num_envs or self.diag_every % self.num_envs: 
             raise ValueError("steps_per_task and diag_every must be divisible by num_envs")
     

@@ -34,7 +34,7 @@ def _kill_first_three_neurons(net):
 
 def test_redo_resets_only_dormant_neurons():
     """
-    Checks that ReDo re-intiializes incoming weights of dormant neurons only, 
+    Checks that ReDo re-initializes incoming weights of dormant neurons only, 
     leaves incoming weights untouched, and zeros the outgoing weights of every
     reset neuron.
 
@@ -141,7 +141,7 @@ def test_redo_preserves_equivariance():
     stats = redo(net, obs, [], tau=0.025) 
     assert stats["layer0"] >= 3
 
-    # Verify equivariance: reflecting the iput should permute the aciton outputs 
+    # Verify equivariance: reflecting the input should permute the action outputs 
     # equivalently
     x = torch.randn(32, sym.obs_dim)
     torch.testing.assert_close(net(sym.reflect_obs(x)), sym.permute_action_dim(net(x)),

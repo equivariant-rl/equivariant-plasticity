@@ -120,7 +120,7 @@ def test_multienv_truncates_at_task_boundary():
     Returns:
         None
     """
-    # Sample a 2-task CartPole seuqence and set each task duration to 5 steps
+    # Sample a 2-task CartPole sequence and set each task duration to 5 steps
     tasks = sample_task_sequence("CartPole-v1", 2, seed = 0)
 
     # Create a single-environment MultiEnv wrapper driven by the 5-step TaskClock
@@ -147,7 +147,7 @@ def test_multienv_truncates_at_task_boundary():
 def test_load_config_with_overrides(tmp_path):
     """
     Checks that a YAMl file is laoded, command-line overrides over file values, 
-    and mispelled keys are rejected.
+    and misspelled keys are rejected.
 
     Args: 
         tmp_path: pytest-provided temporary directory for the YAML file.
@@ -177,7 +177,7 @@ TRAINABLE = [n for n in ALGORITHMS if n != "random"]
 @pytest.mark.parametrize("name", TRAINABLE)
 def test_trainable_algorithms_expose_optimizers(name): 
     """
-    Verify that every trianbale algorithm instantiates and returns valid 
+    Verify that every trainable algorithm instantiates and returns valid 
     PyTorch-like optimizers.
 
     Confirms optimizers() returns a non-empty collection where each item exposes parameters.
@@ -279,7 +279,7 @@ def test_build_net_respects_per_role_override():
 
 def test_built_net_role_argument():
     """
-    Checks that an action-output netowrk built with role="critic" follows network_critic,
+    Checks that an action-output network built with role="critic" follows network_critic,
     while the default (actor) role keeps following the base network setting.
 
     Args: 

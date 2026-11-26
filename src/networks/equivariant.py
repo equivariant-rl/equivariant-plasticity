@@ -1,7 +1,7 @@
 """
 Exactly Z2-equivariant networks by symmetrization (group averaging).
 
-Given any base network f and the reflection R on observtions, P on actions: 
+Given any base network f and the reflection R on observations, P on actions: 
     output = "action" (logits, Q-values):       out(s) = 0.5 * (f(s) + P f(R s))        => out(R s) = P out(s)
     output = "value" (V-function):              out(s) = 0.5 * (f(s) + f(R s))          => out(R s) = out(s)
 
@@ -19,7 +19,7 @@ from src.envs.symmetry import Symmetry
 
 class SymmetrizedNet(nn.Module):
     """
-    Wraps any base neural etwork to enforce Z2 reflection symmetry through group averaging
+    Wraps any base neural network to enforce Z2 reflection symmetry through group averaging
     (symmetrization over the identity and reflection group elements).
     """
     def __init__(self, base: nn.Module, symmetry: Symmetry, output: str):

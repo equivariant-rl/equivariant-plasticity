@@ -1,12 +1,12 @@
 """
 Plasticity diagnostics. 
 
-All of the following plasticity diagostics take hidden actions from net(x, return_acts = True).
+All of the following plasticity diagnostics take hidden activations from net(x, return_acts = True).
 So, for equivariant networks, they automatically cover both s and R s (2B rows).
 
     dormant_fraction: ReDo score (Sokar et al. 2023). A neuron is dormant if its mean |activation|,
         normalized by the layer average, is <= tau.
-    srank: implicity effective rank (Kumar et al. 2021); smallest k whose top-k singular values
+    srank: effective rank (Kumar et al. 2021); smallest k whose top-k singular values
         hold >= (1 - delta) of the total.
     erank: entropy-based effective rank (Roy & Vetterli 2007).
     weight_norm: global L2 norm of all parameters.
@@ -18,12 +18,12 @@ import torch
 def dormant_fraction(h: torch.Tensor, tau: float = 0.025) -> float: 
     """
     Computes the fraction of dormant neurons in one layer. 
-    A neuron is dormant when its mean absolute activation, divided by the layer-wide averagem is 
+    A neuron is dormant when its mean absolute activation, divided by the layer-wide average is 
     at most tau.
 
     Args: 
         h (torch.Tensor): post-activation outputs of one layer, shape [N, H].
-        tau (float): dormanacy threshold on the normalized activation score.
+        tau (float): dormancy threshold on the normalized activation score.
 
     Returns: 
         float: fraction of the H neurons that are dormant, in [0, 1].
@@ -75,7 +75,7 @@ def erank(features: torch.Tensor) -> float:
         - H for a flat spectrum.
 
     Args: 
-        features (torch.Tewnsor): feature matrix, shape [N, H].
+        features (torch.Tensor): feature matrix, shape [N, H].
 
     Returns: 
         float: effective rank as a real number.
@@ -105,7 +105,7 @@ def weight_norm(model: torch.nn.Module) -> float:
     """
     # detach(): so we don't build an autograd graph 
     # Returns the global L2 (Euclidean) norm across all flattened model parameters. 
-    # This is sqrt(sum(p_i^2)) for all individual paramter elements p_i in model.parameters().
+    # This is sqrt(sum(p_i^2)) for all individual parameter elements p_i in model.parameters().
     return torch.sqrt(sum((p.detach() ** 2).sum() for p in model.parameters())).item()
 
 @torch.no_grad()
@@ -127,7 +127,7 @@ def compute_diagnostics(net, obs: torch.Tensor, tau: float = 0.025, delta: float
     # Save the current training / evaluation state of the network
     was_training = net.training
 
-    # Switch the entwork to evaluation mode
+    # Switch the network to evaluation mode
     # This disables dropout and fixes batchnorm stats
     net.eval() 
 

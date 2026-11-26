@@ -75,7 +75,7 @@ def test_weight_norm_known_value():
     Returns: 
         None
     """
-    # Intialize a mock PyTorch module to hold parameters
+    # Initialize a mock PyTorch module to hold parameters
     m = torch.nn.Module()
 
     # Assign a parameter tensor with values [3.0, 4.0] 

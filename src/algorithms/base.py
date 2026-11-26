@@ -37,7 +37,7 @@ class Algorithm(ABC):
         their own networks, optimizers, and buffers.
 
         Args: 
-            cfg (Config): experiemt configuration (algorithm hyperparameters are 
+            cfg (Config): experiment configuration (algorithm hyperparameters are 
                 in cfg.algo_kwargs).
             symmetry (Symmetry): reflection symmetry of the environment.
             seed (int): seed for any randomness inside the algorithm.
@@ -70,7 +70,7 @@ class Algorithm(ABC):
         # Local alias to keep the factory call readable
         c = self.cfg
 
-        # Default role is derived from the otuput type
+        # Default role is derived from the output type
         if role is None: 
             role = "actor" if output == "action" else "critic"
 
@@ -91,7 +91,7 @@ class Algorithm(ABC):
         """
         Returns the mirror image of a transition for data augmentation. Observations
         are reflected and the action is permuted. Rewards and done flags are unchanged
-        becuase every task is mirror-symmetric.
+        because every task is mirror-symmetric.
 
         Args: 
             tr (dict): transition with obs, action, reward, terminated, truncated, 

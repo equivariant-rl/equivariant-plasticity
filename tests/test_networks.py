@@ -133,7 +133,7 @@ def test_same_parameter_count(env_id, output):
 def test_output_shapes_and_activation_batches():
     """
     Tests that network output shapes, hidden activation returns, and concatenated 
-    batch dimensions ([s; R(s)]) confrom to expected structural constraints.
+    batch dimensions ([s; R(s)]) conform to expected structural constraints.
 
     Args: 
         None
@@ -163,7 +163,7 @@ def test_output_shapes_and_activation_batches():
 @pytest.mark.parametrize("kind", ["standard", "equivariant"])
 def test_gradients_flow(kind):
     """
-    Verifies that backware passes successfully compute gradients for all trainable parameters
+    Verifies that backward passes successfully compute gradients for all trainable parameters
     across both standard and equivariant network architectures.
 
     Args: 

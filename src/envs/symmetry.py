@@ -36,7 +36,7 @@ class Symmetry:
 
         # Ensure that applying the action permutation twice returns the original action
         p = self.action_perm
-        assert all(p[p[a]] == a for a in range(len(p))), "reflection must be an involtion"
+        assert all(p[p[a]] == a for a in range(len(p))), "reflection must be an involution"
 
     @property
     def obs_dim(self) -> int: 
@@ -126,6 +126,6 @@ SYMMETRIES = {
     "CartPole-v1": Symmetry("CartPole-v1", obs_sign = (-1, -1, -1, -1), action_perm = (1, 0)),
 
     # Acrobot-v1: [cos t1, sin t1, cos t2, sin t2, w1, w2]; 
-    # Actions: torque -1, 0, +1 (mirroed across link configurations)
+    # Actions: torque -1, 0, +1 (mirrored across link configurations)
     "Acrobot-v1": Symmetry("Acrobot-v1", obs_sign = (1, -1, 1, -1, -1, -1), action_perm = (2, 1, 0)),
 }

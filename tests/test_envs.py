@@ -91,7 +91,7 @@ def test_dynamics_are_mirror_symmetric(env_id):
 def test_shaped_reward_is_mirror_invariant(env_id): 
     """ 
     Assesses whether shaped reward functions return identical values for original and
-    reflection-tranformed observations.
+    reflection-transformed observations.
     
     Args: 
         env_id (str): The identifier of the Gymnasium environment being tested.
@@ -147,7 +147,7 @@ def test_sequence_reproducible_and_starts_nominal(env_id):
     given a fixed seed, and that they always initialize with nominal task parameters.
 
     Args: 
-        env_id (str): The identifier of the Gynasium environment being tested.
+        env_id (str): The identifier of the Gymnasium environment being tested.
 
     Returns: 
         None
@@ -173,7 +173,7 @@ def test_clock_wrapper_switch_tasks_on_reset():
     Returns: 
         None
     """
-    # Sample a task sequence and intialize a clock that switches tasks every 10 steps
+    # Sample a task sequence and initialize a clock that switches tasks every 10 steps
     tasks = sample_task_sequence("CartPole-v1", 3, seed = 0) 
     clock = TaskClock(tasks, steps_per_task = 10) 
     env = TaskScheduleWrapper(gym.make("CartPole-v1"), "CartPole-v1", clock)

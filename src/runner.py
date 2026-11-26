@@ -23,7 +23,7 @@ def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     nominal task. 
 
     Using the same states for every run of an environment makes diagnostics 
-    comaprable across algorithms and network kinds. 
+    comparable across algorithms and network kinds. 
 
     Args: 
         cfg (Config): experiment configuration (env_id and task settings are used).
@@ -36,7 +36,7 @@ def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     # A one-task sequence is just the nominal environment
     tasks = sample_task_sequence(cfg.env_id, 1, cfg.task_seed, cfg.change_reward)
 
-    # Use a single environemnt with an infinite step budget so the task never switches
+    # Use a single environment with an infinite step budget so the task never switches
     env = MultiEnv(cfg.env_id, TaskClock(tasks, 10**9), 1, seed) 
 
     # Local RNG to isolate reference collection from global state
@@ -45,7 +45,7 @@ def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     # Unpack batch dimension (num_envs = 1) to store raw 1D observations
     states = [env.reset()[0]]
 
-    # Look up the discrete aciton space size for the configured environment
+    # Look up the discrete action space size for the configured environment
     n_actions = SYMMETRIES[cfg.env_id].n_actions
 
     # Step through the nominal environment using a uniform random policy until n_states
@@ -127,7 +127,7 @@ def run(cfg: Config) -> str:
     # Initialize experiment logger
     logger = Logger(os.path.join(cfg.out_dir, cfg.run_name), cfg)
 
-    # Initalize the fixed evaluation states
+    # Initialize the fixed evaluation states
     ref_states = collect_reference_states(cfg, cfg.diag_states)
 
     # Initialize the RL algorithm
@@ -154,7 +154,7 @@ def run(cfg: Config) -> str:
                                        "net": name, 
                                        **d})
 
-    # Reset evironments to get intiial observations
+    # Reset environments to get initial observations
     obs = envs.reset()
 
     # Rolling window of the most recent observations; ReDo measures dormancy on 
@@ -199,7 +199,7 @@ def run(cfg: Config) -> str:
         for ep in episodes: 
             logger.log("episodes", {**ep, "global_step": step})
         
-        # Log the latest training metrics on a fixes step schedule
+        # Log the latest training metrics on a fixed step schedule
         if step >= next_log: 
             if last_metrics: 
                 logger.log("train", {"global_step": step, "task_id": cur_task, **last_metrics})

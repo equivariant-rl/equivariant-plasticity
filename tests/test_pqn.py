@@ -59,7 +59,7 @@ def test_lambda_returns_plain_rollout():
     # lambda_returns(r, q_max, terminated, truncated, gamma, lam), one environment, three steps: 
     #      r        = rewards r_t at each step                                 -> 1, 1, 1
     #      q_max    = bootstrap values max_a' Q(s_{t+1}, a') at each step      -> 10, 20, 30
-    # terminated    = True where the episode truly eneded
+    # terminated    = True where the episode truly ended
     # truncated     = True where the episode was cut short
     # gama, lam     = discount γ and λ (0.5 each keeps the hand calculation easy)
     R = lambda_returns(_col([1, 1, 1]), _col([10, 20, 30]), _flags([0, 0, 0]), _flags([0, 0, 0]), 0.5, 0.5)
@@ -69,7 +69,7 @@ def test_lambda_returns_plain_rollout():
 
 def test_lambda_returns_termination_cuts_recursion():
     """
-    Chceks that a terminal step has R = r and that earlier steps mix with it. 
+    Checks that a terminal step has R = r and that earlier steps mix with it. 
     With the episode ending at step 1: R1 = 1, R0 = 1 + 0.5*(0.5*1 + 0.5*10) = 3.75, 
     and step 2 is unaffected (16).
 
@@ -250,7 +250,7 @@ def test_pqn_runs_end_to_end(tmp_path, network, augment):
 
     run_dir = run(cfg) 
 
-    # train.jsonl only exists.  iupdate() returned metrics at least once
+    # train.jsonl only exists.  update() returned metrics at least once
     with open(f"{run_dir}/train.jsonl") as f: 
         records = [json.loads(line) for line in f]
 
@@ -268,7 +268,7 @@ def test_reinit_learner_keeps_schedule_and_replaces_network():
     Returns: 
         None
     """
-    # Build a small PQN agent and pust it partway through its epsilon schedule
+    # Build a small PQN agent and push it partway through its epsilon schedule
     cfg = Config(algo="pqn", layer_norm=True, num_envs=2)
     algo = PQN(cfg, SYMMETRIES[cfg.env_id], seed = 0)
     algo.env_steps = 10_000
@@ -279,7 +279,7 @@ def test_reinit_learner_keeps_schedule_and_replaces_network():
 
     algo.reinit_learner(seed=1000) 
 
-    # Exploration schedule untourched
+    # Exploration schedule untouched
     assert algo.env_steps == 10_000
     assert algo.epsilon() == eps_before
 
