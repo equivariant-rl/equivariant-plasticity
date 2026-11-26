@@ -1,0 +1,18 @@
+python run.py --config experiments/configs/pqn_continual.yaml --seed 0 --set out_dir=$EQP_OUT/levers/ln_off/continual layer_norm=false
+python run.py --config experiments/configs/pqn_continual.yaml --seed 0 --set out_dir=$EQP_OUT/levers/ln_off/reinit layer_norm=false reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 1 --set out_dir=$EQP_OUT/levers/ln_off/continual layer_norm=false
+python run.py --config experiments/configs/pqn_continual.yaml --seed 1 --set out_dir=$EQP_OUT/levers/ln_off/reinit layer_norm=false reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 2 --set out_dir=$EQP_OUT/levers/ln_off/continual layer_norm=false
+python run.py --config experiments/configs/pqn_continual.yaml --seed 2 --set out_dir=$EQP_OUT/levers/ln_off/reinit layer_norm=false reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 0 --set out_dir=$EQP_OUT/levers/hidden32/continual hidden=32
+python run.py --config experiments/configs/pqn_continual.yaml --seed 0 --set out_dir=$EQP_OUT/levers/hidden32/reinit hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 1 --set out_dir=$EQP_OUT/levers/hidden32/continual hidden=32
+python run.py --config experiments/configs/pqn_continual.yaml --seed 1 --set out_dir=$EQP_OUT/levers/hidden32/reinit hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 2 --set out_dir=$EQP_OUT/levers/hidden32/continual hidden=32
+python run.py --config experiments/configs/pqn_continual.yaml --seed 2 --set out_dir=$EQP_OUT/levers/hidden32/reinit hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 0 --set out_dir=$EQP_OUT/levers/epochs4/continual
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 0 --set out_dir=$EQP_OUT/levers/epochs4/reinit reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 1 --set out_dir=$EQP_OUT/levers/epochs4/continual
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 1 --set out_dir=$EQP_OUT/levers/epochs4/reinit reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 2 --set out_dir=$EQP_OUT/levers/epochs4/continual
+python run.py --config experiments/configs/pqn_continual_epochs4.yaml --seed 2 --set out_dir=$EQP_OUT/levers/epochs4/reinit reinit_per_task=network
