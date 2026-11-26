@@ -1,0 +1,9 @@
+python run.py --config experiments/configs/pqn_stationary.yaml --seed 0 --set out_dir=$EQP_OUT/baseline_check/stationary
+python run.py --config experiments/configs/pqn_stationary.yaml --seed 1 --set out_dir=$EQP_OUT/baseline_check/stationary
+python run.py --config experiments/configs/pqn_stationary.yaml --seed 2 --set out_dir=$EQP_OUT/baseline_check/stationary
+python run.py --config experiments/configs/pqn_continual.yaml --seed 0 --set out_dir=$EQP_OUT/baseline_check/continual
+python run.py --config experiments/configs/pqn_continual.yaml --seed 1 --set out_dir=$EQP_OUT/baseline_check/continual
+python run.py --config experiments/configs/pqn_continual.yaml --seed 2 --set out_dir=$EQP_OUT/baseline_check/continual
+python run.py --config experiments/configs/pqn_continual.yaml --seed 0 --set out_dir=$EQP_OUT/baseline_check/reinit reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 1 --set out_dir=$EQP_OUT/baseline_check/reinit reinit_per_task=network
+python run.py --config experiments/configs/pqn_continual.yaml --seed 2 --set out_dir=$EQP_OUT/baseline_check/reinit reinit_per_task=network
