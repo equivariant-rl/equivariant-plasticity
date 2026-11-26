@@ -231,9 +231,14 @@ def run(cfg: Config) -> str:
             cur_task = clock.task_id
             print(f"[{cfg.run_name}] task {cur_task + 1}/{cfg.n_tasks} at step {step}")
 
-            # Re-instantiate the algorithm with a task-offset if running the fresh-agent baseline
-            if cfg.fresh_per_task:
-                algo = make_algorithm(cfg, sym, cfg.seed + 1000 * cur_task)
+            # Reinitialized-agent reference: "network" re-initializes weights + optimizer only;
+            # "agent" rebuilds the whole agent
+            if cfg.reinit_per_task:
+                reinit_seed = cfg.seed + 1000 * cur_task
+                if cfg.reinit_per_task == "network":
+                    algo.reinit_learner(reinit_seed) 
+                else: 
+                    algo = make_algorithm(cfg, sym, reinit_seed)
 
     # The last task never triggers a switch, so save it here
     save_checkpoint(algo, logger.run_dir, cur_task)

@@ -177,7 +177,7 @@ def test_epsilon_decays_linearly_then_holds():
     Returns: 
         None
     """
-    algo = PQN(_cfg(), SYMMETRIES["CartPole-v1"], 0)
+    algo = PQN(_cfg(), SYMMETRIES["CartPole-v1"], seed = 0)
 
     # Set up the step counter directly instead of simulating environment steps
     algo.env_steps = 0
@@ -255,3 +255,44 @@ def test_pqn_runs_end_to_end(tmp_path, network, augment):
         records = [json.loads(line) for line in f]
 
     assert records and all(np.isfinite(r["loss"]) for r in records)
+
+def test_reinit_learner_keeps_schedule_and_replaces_network():
+    """
+    Checks that reinit_learner gives PQN new weights and a new, empty optimizer, 
+    while keeping env_steps (so epsilon is unchanged) and clearing the rollout
+    buffer.
+
+    Args: 
+        None
+
+    Returns: 
+        None
+    """
+    # Build a small PQN agent and pust it partway through its epsilon schedule
+    cfg = Config(algo="pqn", layer_norm=True, num_envs=2)
+    algo = PQN(cfg, SYMMETRIES[cfg.env_id], seed = 0)
+    algo.env_steps = 10_000
+    algo.buffer = [{"dummy": 0}]
+    eps_before = algo.epsilon()
+    old_q, old_opt = algo.q, algo.opt
+    old_w = next(old_q.parameters()).detach().clone()
+
+    algo.reinit_learner(seed=1000) 
+
+    # Exploration schedule untourched
+    assert algo.env_steps == 10_000
+    assert algo.epsilon() == eps_before
+
+    # New network and optimizer objects, new weights, optimizer bound to the 
+    # new network 
+    assert algo.q is not old_q and algo.opt is not old_opt
+    assert not torch.equal(next(algo.q.parameters()), old_w) 
+    assert algo.opt.param_groups[0]["params"][0] is next(algo.q.parameters())
+    assert len(algo.opt.state) == 0
+
+    # The accessors used by ReDo and diagnostics see the new objects
+    assert algo.networks()["q"] is algo.q
+    assert algo.optimizers() == [algo.opt]
+
+    # No old-task transitions carried over
+    assert algo.buffer == []

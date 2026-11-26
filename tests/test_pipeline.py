@@ -68,9 +68,9 @@ def test_random_pipeline_end_to_end(tmp_path):
     # Check that the dormant fraction stays within valid probability bounds [0, 1]
     assert all(0.0 <= d["dormant/mean"] <= 1.0 for d in diag)
 
-def test_fresh_per_task_runs(tmp_path):
+def test_reinit_per_task_runs(tmp_path):
     """
-    Checks that the fresh-agent reference mode (re-initializing the algorithm at each 
+    Checks that the reinitialized-agent reference mode (re-initializing the algorithm at each 
     task) runs to completion and still logs diagnostics on schedule.
 
     Args: 
@@ -82,7 +82,7 @@ def test_fresh_per_task_runs(tmp_path):
     # Configure a 2-task run (200 total steps) that resets the agent on each task switch
     cfg = Config(algo = "random", network = "standard", n_tasks = 2, 
                  steps_per_task = 100, diag_every = 50, diag_states = 16, 
-                 fresh_per_task = True, out_dir = str(tmp_path))
+                 reinit_per_task = "network", out_dir = str(tmp_path))
 
     # Run the 2-task run
     run_dir = run(cfg) 
@@ -326,16 +326,16 @@ def test_reference_states_closed_under_reflection(env_id):
     assert torch.equal(RX[:n], X[n:])
     assert torch.equal(RX[n:], X[:n])
 
-@pytest.mark.parametrize("fresh", [False, True])
-def test_checkpoint_saved_at_every_task(tmp_path, fresh):
+@pytest.mark.parametrize("reinit", [False, True])
+def test_checkpoint_saved_at_every_task(tmp_path, reinit):
     """
     Checks that a run saves one checkpoint per task, and that each checkpoint
-    loads back into a freshly built network, and that the fresh-agent reference
+    loads back into a reinitialized network, and that the reinitialized-agent reference
     really rebuilds the agent at every task switch.
 
     Args: 
         tmp_path: pytest-provided temporary directory for the run's logs.
-        fresh (bool): whether to run the fresh-agent reference
+        reinit (bool): whether to run the reinitialized-agent reference
 
     Returns: 
         None
@@ -345,7 +345,7 @@ def test_checkpoint_saved_at_every_task(tmp_path, fresh):
     # boundary
     cfg = Config(algo="pqn", network="equivariant", layer_norm=True, n_tasks=3,
                 steps_per_task=200, diag_every=100, log_every=10_000, diag_states=16,
-                num_envs=2, fresh_per_task=fresh, out_dir=str(tmp_path))
+                num_envs=2, reinit_per_task="network" if reinit else None, out_dir=str(tmp_path))
 
     run_dir = run(cfg)
 
@@ -360,10 +360,29 @@ def test_checkpoint_saved_at_every_task(tmp_path, fresh):
         assert set(state) == {"q"}
         agent.networks()["q"].load_state_dict(state["q"])
 
-    # The fresh-agent reference rebuilds the agent with a new seed at every 
+    # The reinitialized-agent reference reinitializes the agent with a new seed at every 
     # switch so the checkpoints of later tasks must not share task 0's 
     # first-layer weights
-    if fresh: 
+    if reinit: 
         key = next(k for k in states[0]["q"] if k.endswith("weight"))
         assert not torch.equal(states[0]["q"][key], states[1]["q"][key])
         assert not torch.equal(states[0]["q"][key], states[2]["q"][key])
+
+def test_reinit_per_task_validation_and_names():
+    """
+    Checks that unknown reinit modes are rejected and that each mode gets its
+    own run folder. 
+
+    Args: 
+        None
+
+    Returns: 
+        None
+    """
+    # An unknown mode is rejected
+    with pytest.raises(ValueError): 
+        Config(reinit_per_task="test").validate()
+
+    # Continual, network-reinit, and agent-reinit runs never share a folder
+    names = {Config(reinit_per_task=m).run_name for m in (None, "network", "agent")}
+    assert len(names) == 3

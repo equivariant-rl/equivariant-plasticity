@@ -163,12 +163,9 @@ class PQN(Algorithm):
         if not cfg.layer_norm: 
             warnings.warn("PQN is normally run with layer_norm=true; this run has it off.")
 
-        # Seed before building Q_phi so network weights phi are deterministic for a given seed (Alg. 1, line [1])
-        torch.manual_seed(seed) 
-        self.q = self.build_net("action", role="critic")             # Q_phi network outputting action values [B, n_actions] (Alg. 1, line [1])
-
-        # Paper Appendix C: rectified Adam is used across experiments
-        self.opt = torch.optim.RAdam(self.q.parameters(), lr = self.lr) 
+        # Build Q_phi and its optimizer (shared with reinit_learner so the two cannot
+        # drift apart)
+        self._build_learner(seed) 
 
         # RNG for epsilon-greedy exploration draws (Alg. 1, line [5])
         self.rng = np.random.default_rng(seed) 
@@ -353,3 +350,38 @@ class PQN(Algorithm):
         """
         # Return active optimizer list so ReDo can reset optimizer state
         return [self.opt]
+
+    def _build_learner(self, seed: int) -> None: 
+        """
+        Builds the Q-network and its optimizers from a seed. 
+
+        Args: 
+            seed (int): seed for the network weights. 
+
+        Returns: 
+            None
+        """
+        # Seed before building Q_phi so network weights phi are deterministic for 
+        # a given seed (Alg. 1, line [1])
+        torch.manual_seed(seed) 
+        self.q = self.build_net("action", role="critic")        # Q_phi network outputting action values [B, n_actions] (Alg. 1, line [1])
+
+        # Paper Appendix C: rectified Adam is used across experiments
+        self.opt = torch.optim.RAdam(self.q.parameters(), lr = self.lr) 
+
+    def reinit_learner(self, seed: int) -> None: 
+        """
+        Gives PQN a new Q-network and optimizer. 
+
+        Keeps env_steps, so epsilon does not jump back to eps_start, 
+        and keeps the exploration RNG. Clears the rollout buffer so the
+        new network never trains on the previous task's transitions. 
+
+        Args: 
+            seed (int): seed for the new network weights. 
+
+        Returns: 
+            None
+        """
+        self._build_learner(seed) 
+        self.buffer = []

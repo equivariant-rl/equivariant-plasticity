@@ -27,7 +27,9 @@ class Config:
     change_reward: bool = True                          # to vary the symmetric reward shaping between tasks
     num_envs: int = 1
     seed: int = 0
-    fresh_per_task: bool = False                        # re-initialize the agent at every task (upper-bound reference)
+    reinit_per_task: str | None = None                  # fresh-agent reference: re-initialize at every task switch.
+                                                        #       network = weights + optimizer only;
+                                                        #       agent = the whole agent 
     diag_every: int = 5_000                             # global steps between diagnostic snapshots
     diag_states: int = 256                              # states collected for diagnostics; the reference batch also includes each state's reflection (2x rows)
     log_every: int = 1_000                              # global steps between training-metric log lines
@@ -44,7 +46,7 @@ class Config:
         """
         Builds the folder name for this run. 
 
-        Default includes env, algorithm, network kind, augmentation, fresh reference, and seed.
+        Default includes env, algorithm, network kind, augmentation, reinit reference, and seed.
 
         Args: 
             None
@@ -65,7 +67,7 @@ class Config:
         tags += f"_h{self.hidden}" if self.hidden != 64 else ""
         tags += f"_{self.intervention}" if self.intervention else ""
         tags += "_aug" if self.augment else ""
-        tags += "_fresh" if self.fresh_per_task else ""
+        tags += f"_reinit{self.reinit_per_task}" if self.reinit_per_task else ""
 
         return f"{tags}_s{self.seed}"
 
@@ -108,6 +110,9 @@ class Config:
         
         if self.redo_tau <= 0: 
             raise ValueError("redo_tau must be > 0")
+
+        if self.reinit_per_task not in (None, "network", "agent"):
+            raise ValueError(f"unknown reinit_per_task '{self.reinit_per_task}'")
 
 def load_config(path: str, overrides: dict | None = None) -> Config:
     """

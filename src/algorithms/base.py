@@ -190,3 +190,20 @@ class Algorithm(ABC):
             list: torch optimizers (empty by default).
         """
         return []
+
+    def reinit_learner(self, seed: int) -> None: 
+        """
+        Re-initializes the learnable parts of the agent (network weights and optimizer state) 
+        while keeping everything else, such as exploration schedules and step counters. 
+        Used by the reinitialized-agent reference with reinit_per_task="network", so that 
+        reference differs from the continual agent only in its network. 
+
+        Algorithms with networks override this. 
+
+        Args: 
+            seed (int): seed for the new network weights. 
+
+        Returns: 
+            None
+        """
+        raise NotImplementedError(f"{type(self).__name__} does not implement reinit_learner")

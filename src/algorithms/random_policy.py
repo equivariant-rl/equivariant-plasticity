@@ -5,6 +5,7 @@ executes properly.
 """
 
 import numpy as np
+import torch
 from .base import Algorithm 
 
 class RandomAlgorithm(Algorithm):
@@ -76,3 +77,18 @@ class RandomAlgorithm(Algorithm):
             dict: {"q": the untrained network}
         """
         return {"q": self.net}
+
+    def reinit_learner(self, seed): 
+        """
+        Re-initializes the untrained network with a new seed. 
+
+        The random policy has no optimizer, and its action sampler is left unchanged.
+
+        Args: 
+            seed (int): seed for the new network weights.
+
+        Returns: 
+            None
+        """
+        torch.manual_seed(seed) 
+        self.net = self.build_net("action")
