@@ -386,3 +386,35 @@ def test_reinit_per_task_validation_and_names():
     # Continual, network-reinit, and agent-reinit runs never share a folder
     names = {Config(reinit_per_task=m).run_name for m in (None, "network", "agent")}
     assert len(names) == 3
+
+    with pytest.raises(ValueError): 
+        Config(eval_episodes=-1).validate()
+
+def test_eval_does_not_change_training(tmp_path): 
+    """
+    Checks that greedy eval leaves training untouched: a PQN run with eval 
+    on logs exactly the same training episodes as the same run with eval off. 
+
+    Args: 
+        tmp_path: pytest-provided temporary directory for the run's logs.
+
+    Returns: 
+        None
+    """
+    # The same short run twice, once with eval and once without
+    base = dict(algo="pqn", layer_norm=True, n_tasks=2, steps_per_task=200, diag_every=100, 
+                log_every=100, diag_states=16, num_envs=2)
+
+    run_on = run(Config(**base, eval_episodes=3, out_dir = str(tmp_path / "on")))
+    run_off = run(Config(**base, eval_episodes=0, out_dir = str(tmp_path / "off")))
+
+    # Identical training episodes, so eval did not touch the clock or the agent's RNG
+    assert _read(f"{run_on}/episodes.jsonl") == _read(f"{run_off}/episodes.jsonl")
+
+    # Eval records at step 0 and at every diagnostic step, with one return per episode
+    evals = _read(f"{run_on}/eval.jsonl")
+    assert [e["global_step"] for e in evals] == [0, 100, 200, 300, 400]
+    assert all(len(e["returns"]) == 3 and all(1 <= r <= 500 for r in e["returns"]) for e in evals)
+
+    # The boundary snapshot evaluates the task that just finished
+    assert [e["task_id"] for e in evals] == [0, 0, 0, 1, 1]

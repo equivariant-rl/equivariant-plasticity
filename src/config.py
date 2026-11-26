@@ -31,6 +31,7 @@ class Config:
                                                         #       network = weights + optimizer only;
                                                         #       agent = the whole agent 
     diag_every: int = 5_000                             # global steps between diagnostic snapshots
+    eval_episodes: int = 5                              # greedy eval episodes at every diagnostic step (0 disables eval)
     diag_states: int = 256                              # states collected for diagnostics; the reference batch also includes each state's reflection (2x rows)
     log_every: int = 1_000                              # global steps between training-metric log lines
     out_dir: str = "results"
@@ -113,6 +114,9 @@ class Config:
 
         if self.reinit_per_task not in (None, "network", "agent"):
             raise ValueError(f"unknown reinit_per_task '{self.reinit_per_task}'")
+
+        if self.eval_episodes < 0: 
+            raise ValueError("eval_episodes must be >= 0")
 
 def load_config(path: str, overrides: dict | None = None) -> Config:
     """

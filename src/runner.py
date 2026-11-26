@@ -10,7 +10,7 @@ import torch
 from src.algorithms import make_algorithm
 from src.config import Config
 from src.diagnostics import compute_diagnostics
-from src.envs import SYMMETRIES, MultiEnv, TaskClock, sample_task_sequence
+from src.envs import SYMMETRIES, MultiEnv, TaskClock, make_env_fn, sample_task_sequence
 from src.logger import Logger
 from src.utils import set_seed
 
@@ -21,6 +21,12 @@ from src.interventions import redo
 # The stride is larger than any run seed so a reinitialized network 
 # never reuses another run's initial weights.
 REINIT_SEED_STRIDE = 1000
+
+# Eval env seed = EVAL_SEED_BASE + EVAL_SEED_STRIDE * task_id + env index
+# Every run, condition, and budget point is evaluated on the same start states for 
+# a given task
+EVAL_SEED_BASE = 10_000
+EVAL_SEED_STRIDE = 100
 
 def collect_reference_states(cfg: Config, n_states: int, seed: int = 12345):
     """
@@ -95,6 +101,48 @@ def save_checkpoint(algo, run_dir: str, task_id: int) -> str:
 
     return path
 
+def evaluate_greedy(algo, cfg: Config, task, task_id: int, n_episodes: int) -> np.ndarray: 
+    """
+    Runs n_episodes greedy episodes of the current agent on one task, in parallel,
+    and returns their unshaped returns. 
+
+    Uses its own clock pinned to the task, so it never advances the training clock, 
+    and calls choose_action(deterministic=True), so it does not consume the agent's
+    exploration RNG.
+
+    Args: 
+        algo (Algorithm): the agent to evaluate. 
+        cfg (Config): experiment configuration (env_id is used).
+        task (TaskSpec): the task to evaluate on.
+        task_id (int): index of the task, used to pick the eval seeds.
+        n_episodes (int): number of episodes (one per parallel env).
+
+    Returns: 
+        np.ndarray: unshaped return of each episode, shape [n_episodes].
+    """
+    # A one-task clock with an unlimited budget, so the task can never switch during eval
+    clock = TaskClock([task], 10**9)
+    envs = [make_env_fn(cfg.env_id, clock)() for _ in range(n_episodes)]
+
+    # Same start states for every run and condition on this task 
+    seed = EVAL_SEED_BASE + EVAL_SEED_STRIDE * task_id
+    obs = np.stack([env.reset(seed=seed + i)[0] for i, env in enumerate(envs)]).astype(np.float32)
+
+    returns = np.zeros(n_episodes) 
+    done = np.zeros(n_episodes, dtype=bool)
+
+    # Step every unfinished env until each has finished exactly one episode. Finished 
+    # envs still get an action from the batched forward pass, but it is ignored.
+    while not done.all():
+        actions = algo.choose_action(obs, deterministic=True) 
+        for i in np.flatnonzero(~done):
+            o, _, terminated, truncated, info = envs[i].step(int(actions[i]))
+            returns[i] += info["base_reward"]
+            obs[i] = o
+            done[i] = terminated or truncated
+
+    return returns
+
 def run(cfg: Config) -> str: 
     """
     Runs one full continual-learning experiment: 
@@ -160,6 +208,25 @@ def run(cfg: Config) -> str:
                                        "net": name, 
                                        **d})
 
+    def log_eval(step, task): 
+        """
+        Runs greedy eval of the current agent on one task and writes one eval record. 
+
+        Args: 
+            step (int): current global environment step.
+            task (int): task id to evaluate on and label the record with. 
+
+        Returns: 
+            None
+        """
+        if cfg.eval_episodes == 0: 
+            return 
+
+        returns = evaluate_greedy(algo, cfg, tasks[task], task, cfg.eval_episodes)
+
+        logger.log("eval", {"global_step": step, "task_id": task,
+                   "returns": returns.tolist(), "mean_return": float(returns.mean())})
+
     # Reset environments to get initial observations
     obs = envs.reset()
 
@@ -176,6 +243,7 @@ def run(cfg: Config) -> str:
 
     # Record initial (i.e. untrained) network diagnostics at step 0
     log_diagnostics(0, cur_task) 
+    log_eval(0, cur_task)
 
     while not clock.done: 
         # 1) the algorithm picks actions, 2) the envs advance one step (the clock ticks
@@ -215,6 +283,7 @@ def run(cfg: Config) -> str:
         # matters for the snapshot taken exactly at a task boundary
         if step >= next_diag: 
             log_diagnostics(step, cur_task) 
+            log_eval(step, cur_task)
             next_diag += cfg.diag_every
 
         # ReDo on a fixed schedule: reset dormant neurons in every network on the algorithm 
