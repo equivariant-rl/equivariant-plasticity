@@ -27,6 +27,7 @@ class TaskSpec:
     task_id: int
     params: dict = field(default_factory = dict) 
     reward_weights: dict = field(default_factory = dict) 
+    swap_actions: bool = False                                  # apply the reflection's action permutation before stepping (symmetry-preserving)
 
 # ********** CARTPOLE **********
 
@@ -165,7 +166,8 @@ def apply_task(env_id: str, env, spec: TaskSpec):
     """
     ENV_SPECS[env_id].apply(env, spec)
 
-def sample_task_sequence(env_id: str, n_tasks: int, seed: int, change_reward: bool = True):
+def sample_task_sequence(env_id: str, n_tasks: int, seed: int, change_reward: bool = True,
+                         swap_prob: float = 0.0):
     """
     Generates a deterministic sequence of tasks where task 0 represents nominal parameters
     and subsequent tasks apply log-uniform scale variations to physical properties.
@@ -175,6 +177,8 @@ def sample_task_sequence(env_id: str, n_tasks: int, seed: int, change_reward: bo
         n_task (int): total number of tasks in the sequence.
         seed (int): random seed ensuring identical sequences across algorithm runs.
         change_reward (bool): whether to sample task-specific reward weights (default: True).
+        swap_prob (float): probability that each task after task 0 swaps the action labels.
+            Drawn from a separate RNG, so swap_prob = 0 gives exactly the same sequence as before.
 
     Returns: 
         list[TaskSpec]: ordered list of generated task specifications.
@@ -183,6 +187,9 @@ def sample_task_sequence(env_id: str, n_tasks: int, seed: int, change_reward: bo
 
     # Initialize a deterministic random number generator using the provided seed
     rng = np.random.default_rng(seed)
+
+    # separate stream for swaps, so adding swaps never changes the physics and reward draws
+    swap_rng = np.random.default_rng([seed, 1])
 
     # Task 0 is always the nominal environment setup with zeroed shaping weights
     zero_w = {k: 0.0 for k in es.reward_weight_names}
@@ -198,6 +205,8 @@ def sample_task_sequence(env_id: str, n_tasks: int, seed: int, change_reward: bo
 
         # Sample reward weights uniformly between 0 and 1, if enabled
         w = {k: (float(rng.uniform(0, 1)) if change_reward else 0.0) for k in es.reward_weight_names}
-        tasks.append(TaskSpec(i, params, w))
+        
+        swap = bool(swap_rng.random() < swap_prob)
+        tasks.append(TaskSpec(i, params, w, swap_actions=swap))
 
     return tasks

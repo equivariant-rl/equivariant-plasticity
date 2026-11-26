@@ -25,6 +25,7 @@ class Config:
     steps_per_task: int = 50_000                        # GLOBAL env steps (summed over parallel envs)
     task_seed: int = 0                                  # task sequence is the same for every seed/algorithm
     change_reward: bool = True                          # to vary the symmetric reward shaping between tasks
+    swap_prob: float = 0.0                              # probability that each task after task 0 swaps the action label
     num_envs: int = 1
     seed: int = 0
     reinit_per_task: str | None = None                  # fresh-agent reference: re-initialize at every task switch.
@@ -69,6 +70,7 @@ class Config:
         tags += f"_{self.intervention}" if self.intervention else ""
         tags += "_aug" if self.augment else ""
         tags += f"_reinit{self.reinit_per_task}" if self.reinit_per_task else ""
+        tags += f"_swap{self.swap_prob:g}" if self.swap_prob > 0 else ""
 
         return f"{tags}_s{self.seed}"
 
@@ -117,6 +119,9 @@ class Config:
 
         if self.eval_episodes < 0: 
             raise ValueError("eval_episodes must be >= 0")
+
+        if not 0.0 <= self.swap_prob <= 1.0: 
+            raise ValueError("swap_prob must be in [0, 1]")
 
 def load_config(path: str, overrides: dict | None = None) -> Config:
     """

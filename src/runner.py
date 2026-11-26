@@ -20,6 +20,8 @@ from src.interventions import redo
 
 from src.utils import provenance, set_seed
 
+from dataclasses import asdict
+
 from datetime import datetime
 
 # Reinit seed = seed + REINIT_SEED_STRIDE * task_id
@@ -174,7 +176,7 @@ def run(cfg: Config) -> str:
     sym = SYMMETRIES[cfg.env_id]
 
     # Sample the sequence of non-stationary tasks 
-    tasks = sample_task_sequence(cfg.env_id, cfg.n_tasks, cfg.task_seed, cfg.change_reward)
+    tasks = sample_task_sequence(cfg.env_id, cfg.n_tasks, cfg.task_seed, cfg.change_reward, cfg.swap_prob)
 
     # set up the step-based task scheduler
     clock = TaskClock(tasks, cfg.steps_per_task) 
@@ -187,6 +189,9 @@ def run(cfg: Config) -> str:
 
     # Record which code, packages, and machine produced this run; start the wall clock
     logger.write_yaml("provenance.yaml", provenance())
+    # Record the exact task sequence (physics, reward weights, swaps) for analysis and the appendix
+    logger.write_yaml("tasks.yaml", {"tasks": [asdict(t) for t in tasks]})
+
     t_start = time.perf_counter()
 
     # Initialize the fixed evaluation states

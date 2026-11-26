@@ -11,6 +11,7 @@ from __future__ import annotations
 import gymnasium as gym 
 
 from .tasks import ENV_SPECS, TaskSpec, apply_task
+from .symmetry import SYMMETRIES
 
 class TaskClock:
     """
@@ -122,6 +123,9 @@ class TaskScheduleWrapper(gym.Wrapper):
         self.clock = clock
         self._spec_fns = ENV_SPECS[env_id]
 
+        # Action permutation of the env's reflection, applied on tasks with swap_actions = True
+        self._swap_perm = SYMMETRIES[env_id].action_perm
+
         # Track which task index is currently applied to avoid re-applications
         self._applied = -1
 
@@ -182,6 +186,10 @@ class TaskScheduleWrapper(gym.Wrapper):
         Returns: 
             tuple: (observation, shaped_reward, terminated, truncated, info)
         """
+        # Swapped task: relabel the action with the reflection's permutation (keeps the env mirror-symmetric)
+        if self._current.swap_actions: 
+            action = self._swap_perm[int(action)]
+
         # Step the underlying base environment using the provided action
         obs, reward, terminated, truncated, info = self.env.step(action) 
 

@@ -19,7 +19,8 @@ from src.envs import (
     TaskClock, 
     TaskScheduleWrapper, 
     apply_task, 
-    sample_task_sequence
+    sample_task_sequence, 
+    TaskSpec,
 )
 
 ENV_IDS = ["CartPole-v1", "Acrobot-v1"]
@@ -196,3 +197,67 @@ def test_clock_wrapper_switch_tasks_on_reset():
 
     # Confirm that the task ID clamps at the final task and marks the schedule as done
     assert clock.task_id == 2 and clock.done # clamps at the last task
+
+@pytest.mark.parametrize("env_id", ["CartPole-v1", "Acrobot-v1"])
+def test_swap_prob_zero_keeps_sequence(env_id): 
+    """
+    Checks that swap_prob = 0 gives exactly the same task sequence as before swaps
+    existed, and that swap_prob = 1 swaps every task except task 0.
+
+    Args: 
+        env_id (str): environment being tested. 
+
+    Returns: 
+        None
+    """
+    base = sample_task_sequence(env_id, n_tasks=10, seed=0) 
+    zero = sample_task_sequence(env_id, n_tasks=10, seed=0, swap_prob=0.0)
+    ones = sample_task_sequence(env_id, n_tasks=10, seed=0, swap_prob=1.0) 
+
+    # Physics and rewards unchanged by the swap stream
+    assert [(t.params, t.reward_weights) for t in base] == [(t.params, t.reward_weights) for t in zero]
+    assert [(t.params, t.reward_weights) for t in base] == [(t.params, t.reward_weights) for t in ones]
+
+    # No swaps at 0; every task but task 0 swapped at 1
+    assert not any(t.swap_actions for t in zero)
+    assert [t.swap_actions for t in ones] == [False] + [True] * 9
+
+@pytest.mark.parametrize("env_id", ["CartPole-v1", "Acrobot-v1"])
+def test_swapped_task_is_still_mirror_symmetric(env_id):
+    """
+    Checks that a swapped task: 
+        (1) acts like the unswapped task with permuted actions and 
+        (2) stays mirror-symmetric: stepping a from s and sigma(a) from R s gives mirrored results. 
+
+    Args: 
+        env_id (str): the environment being tested.
+
+    Returns: 
+        None
+    """
+    sym = SYMMETRIES[env_id]
+    rng = np.random.default_rng(0) 
+    task = sample_task_sequence(env_id, n_tasks=2, seed=0, swap_prob=1.0)[1]
+    plain = TaskSpec(task.task_id, task.params, task.reward_weights, swap_actions=False) 
+
+    def step_from(spec, state, action): 
+        env = TaskScheduleWrapper(gym.make(env_id), env_id, TaskClock([spec], 10**9))
+        env.reset(seed=0) 
+        env.unwrapped.state = state.copy()
+        obs, r, term, _, _ = env.step(int(action)) 
+        return obs, r, term
+    
+    for _ in range(25): 
+        s = _random_state(env_id, rng) 
+        a = int(rng.integers(sym.n_actions))
+
+        # (1) Swapped task with action a == unswapped task with action sigma(a) 
+        o_swap, r_swap, t_swap = step_from(task, s, a)
+        o_plain, r_plain, t_plain = step_from(plain, s, sym.reflect_action(a))
+        np.testing.assert_allclose(o_swap, o_plain, atol=1e-6)
+        assert r_swap == r_plain and t_swap == t_plain 
+
+        # (2) Mirror symmetry still holds on the swapped task 
+        o_mirror, r_mirror, t_mirror = step_from(task, -s, sym.reflect_action(a))
+        np.testing.assert_allclose(sym.reflect_obs(o_swap), o_mirror, atol=1e-5)
+        assert r_swap == r_mirror and t_swap == t_mirror

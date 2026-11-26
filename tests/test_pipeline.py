@@ -392,6 +392,9 @@ def test_reinit_per_task_validation_and_names():
     with pytest.raises(ValueError): 
         Config(eval_episodes=-1).validate()
 
+    with pytest.raises(ValueError):
+        Config(swap_prob=1.5).validate()
+
 def test_eval_does_not_change_training(tmp_path): 
     """
     Checks that greedy eval leaves training untouched: a PQN run with eval 
@@ -448,3 +451,6 @@ def test_run_writes_provenance_and_run_info(tmp_path):
 
     # The saved config still round-trips through load_config
     assert load_config(f"{run_dir}/config.yaml") == cfg
+
+    with open(f"{run_dir}/tasks.yaml") as f: 
+        assert len(yaml.safe_load(f)["tasks"]) == cfg.n_tasks
