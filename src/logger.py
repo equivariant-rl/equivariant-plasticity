@@ -93,3 +93,17 @@ class Logger:
         # Iterate through all active file handles and close them
         for f in self._files.values():
             f.close()
+
+    def write_yaml(self, name: str, data: dict): 
+        """
+        Writes one YAML file into the run folder (e.g. provenance.yaml).
+
+        Args: 
+            name (str): file name inside the run folder.
+            data (dict): contents to write. 
+
+        Returns: 
+            None
+        """
+        with open(os.path.join(self.run_dir, name), "w") as f: 
+            yaml.safe_dump(data, f, sort_keys=False)

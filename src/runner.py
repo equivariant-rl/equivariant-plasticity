@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import numpy as np
 import torch
+import time
 
 from src.algorithms import make_algorithm
 from src.config import Config
@@ -16,6 +17,10 @@ from src.utils import set_seed
 
 from collections import deque
 from src.interventions import redo
+
+from src.utils import provenance, set_seed
+
+from datetime import datetime
 
 # Reinit seed = seed + REINIT_SEED_STRIDE * task_id
 # The stride is larger than any run seed so a reinitialized network 
@@ -180,6 +185,10 @@ def run(cfg: Config) -> str:
     # Initialize experiment logger
     logger = Logger(os.path.join(cfg.out_dir, cfg.run_name), cfg)
 
+    # Record which code, packages, and machine produced this run; start the wall clock
+    logger.write_yaml("provenance.yaml", provenance())
+    t_start = time.perf_counter()
+
     # Initialize the fixed evaluation states
     ref_states = collect_reference_states(cfg, cfg.diag_states)
 
@@ -317,6 +326,13 @@ def run(cfg: Config) -> str:
 
     # The last task never triggers a switch, so save it here
     save_checkpoint(algo, logger.run_dir, cur_task)
+
+    # Wall time and throughout (including eval and diagnostics, which is the real per-run cost).
+    # Written last, so its presence marks a run that finished
+    wall = time.perf_counter() - t_start
+    logger.log("run_info", {"total_steps": clock.global_step, "wall_seconds": wall,
+                            "steps_per_second": clock.global_step / wall,
+                            "finished": datetime.now().isoformat(timespec="seconds")})
 
     # Flush any buffered log records and close file handles
     logger.close()

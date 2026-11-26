@@ -8,6 +8,7 @@ import json
 import numpy as np
 import pytest
 import torch
+import yaml
 
 from src.config import Config
 from src.envs import MultiEnv, TaskClock, sample_task_sequence
@@ -15,6 +16,7 @@ from src.runner import run, collect_reference_states
 from src.algorithms import ALGORITHMS, make_algorithm
 from src.envs import SYMMETRIES
 from src.algorithms.base import Algorithm
+from src.config import Config, load_config
 
 def _read(path):
     """
@@ -418,3 +420,31 @@ def test_eval_does_not_change_training(tmp_path):
 
     # The boundary snapshot evaluates the task that just finished
     assert [e["task_id"] for e in evals] == [0, 0, 0, 1, 1]
+
+def test_run_writes_provenance_and_run_info(tmp_path):
+    """
+    Checks that a run records its provenance and timing, and that its config.yaml can 
+    still be loaded as a Config (provenance lives in its own file).
+
+    Args: 
+        tmp_path: pytest-provided temporary directory for the run's logs. 
+
+    Returns: 
+        None
+    """
+    cfg = Config(algo="random", n_tasks=2, steps_per_task=100, diag_every=50,
+                 diag_states=16, out_dir=str(tmp_path))
+    run_dir = run(cfg)
+    
+    # Provenance names a real commit and the package versions
+    with open(f"{run_dir}/provenance.yaml") as f: 
+        prov = yaml.safe_load(f) 
+    assert prov["git_commit"] is not None and len(prov["git_commit"]) == 40
+    assert prov["torch"] and prov["gymnasium"] and isinstance(prov["git_dirty"], bool)
+
+    # Timing record written once, at the end
+    info = _read(f"{run_dir}/run_info.jsonl")
+    assert len(info) == 1 and info[0]["total_steps"] == 200 and info[0]["steps_per_second"] > 0
+
+    # The saved config still round-trips through load_config
+    assert load_config(f"{run_dir}/config.yaml") == cfg
