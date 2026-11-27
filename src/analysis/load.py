@@ -88,3 +88,53 @@ def load_eval(root: str) -> pd.DataFrame:
                          "task_id": rec["task_id"], "mean_return": rec["mean_return"]})
 
     return pd.DataFrame(rows) 
+
+def read_task_flips(run_dir: str) -> dict[int, bool]: 
+    """
+    Reads which task switches flipped the action labels, from the run's tasks.yaml.
+    A switch to task k is a flip when task k's swap_actions differs from task k-1's.
+    Runs saved before tasks.yaml existed have no flips. 
+
+    Args: 
+        run_dir (str): one run folder. 
+
+    Returns: 
+        dict[int, bool]: task_id -> True if switching into that task flipped the actions
+        (always False for task 0).
+    """
+    path = os.path.join(run_dir, "tasks.yaml")
+    if not os.path.exists(path): 
+        return {}
+
+    with open(path) as f: 
+        tasks = yaml.safe_load(f)["tasks"]
+
+    swap = [bool(t.get("swap_actions", False)) for t in tasks]
+    return {t["task_id"]: i > 0 and swap[i] != swap[i - 1] for i, t in enumerate(tasks)}
+
+def load_episodes(root: str) -> pd.DataFrame: 
+    """
+    Loads the training episodes of every finished run under root into one table, 
+    one row per episode, with the run's config fields and a "flip" column on every row. 
+
+    Args: 
+        root (str): folder to search recursively.
+
+    Returns: 
+        pd.DataFrame: columns RUN_FIELDS + run_dir, reinit, task_id, base_return, 
+        length, cut, global_step, flip.
+    """
+    finished, unfinished = find_runs(root) 
+
+    for d in unfinished: 
+        print(f"warning: unfinished run (no run_info.jsonl), skipped: {d}")
+
+    rows = []
+    for d in finished: 
+        meta = read_run_config(d) 
+        flips = read_task_flips(d) 
+
+        for rec in _read_jsonl(os.path.join(d, "episodes.jsonl")): 
+            rows.append({**meta, **rec, "flip": flips.get(rec["task_id"], False)})
+
+    return pd.DataFrame(rows)

@@ -11,6 +11,10 @@ import pandas as pd
 # run is compared with the plain reference of its network kind. 
 CONDITION = ["env_id", "algo", "network", "augment", "layer_norm", "hidden"]
 
+# Re-solved threshold and window for recovery time: the same values the pilot used
+SOLVED = 475.0
+RECOVERY_WINDOW = 10
+
 def per_task_auc(ev: pd.DataFrame) -> pd.DataFrame: 
     """
     Area under the eval curve for each run and task: the mean of the task's 
@@ -86,5 +90,39 @@ def gap_slope(gap: pd.DataFrame) -> pd.DataFrame:
     for run_dir, g in gap.groupby("run_dir"):
         slope = np.polyfit(g.task_id, g.gap, 1)[0]
         rows.append({"run_dir": run_dir, "seed": g.seed.iloc[0], "slope": slope})
+
+    return pd.DataFrame(rows)
+
+def recovery_time(ep: pd.DataFrame, threshold: float = SOLVED, window: int = RECOVERY_WINDOW) -> pd.DataFrame: 
+    """
+    Steps after each task switch until the agent re-solves the task: the first point
+    at which `window` consecutive training episodes average at least `threshold` (unshaped return).
+    Task 0 is skipped, since it has no switch.
+
+    Episodes cut at a task boundary are dropped, so every remaining episode of task k
+    started after the switch into task k. Works for continual and reinit runs alike; 
+    for reinit runs it measures how fast a fresh network learns each task. 
+
+    Args: 
+        ep (pd.DataFrame): episode table from load_episodes.
+        threshold (float): average return that counts as re-solved. 
+        window (int): number of consecutive episodes averaged.
+
+    Returns: 
+        pd.DataFrame: one row per (run, task > 0) with columns "flip" and 
+        "recovery_steps" (global steps after the switch; NaN if never re-solved).
+    """
+    ep = ep[~ep.cut & (ep.task_id > 0)].sort_values("global_step")
+    keys = CONDITION + ["intervention", "reinit", "seed", "run_dir", "task_id", "flip"]
+
+    rows = []
+    for key, g in ep.groupby(keys, dropna=False): 
+        # Rolling mean over the last `window` episodes; NaN until `window` episodes exist
+        rolling = g.base_return.rolling(window).mean().to_numpy()
+        hit = np.flatnonzero(rolling >= threshold) 
+
+        switch_step = g.task_id.iloc[0] * g.steps_per_task.iloc[0]
+        steps = g.global_step.iloc[hit[0]] - switch_step if len(hit) else np.nan
+        rows.append({**dict(zip(keys, key)), "recovery_steps": steps})
 
     return pd.DataFrame(rows)
