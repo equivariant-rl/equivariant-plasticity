@@ -48,3 +48,24 @@ Outcome: the primary probe outcome of the main analysis. Contrasts, each IQM dif
 redo - standard; equiv_redo - equivariant; with LayerNorm off, equivariant - standard; equivariant - matched_compute; and the standard probe outcome with the agent reference minus with the network reference.
 
 These blocks are exploratory: no multiplicity correction, and no claim's based on them alone.
+
+## Recovery time (11/27/26, written before main grid recovery times were computed)
+
+Recovery time is measured from training episodes (`episodes.jsonl`, unshaped return, cut episodes dropped) as the global steps after a task switch until 10
+consecutive episodes average at least 475. Training episodes include 
+epsilon = 0.05 exploration, the same schedule for every condition. Ten
+completed episodes are needed, so with 8 parallel environments the shortest 
+measurable recovery is about 8,000 steps; this floor is reported. A switch
+never re-solved within the task is assigned the full task length (300,000 steps) 
+and counted.
+
+Two numbers per seed, each averaged over tasks 10-19 on the log scale (log because
+step counts are right-skewed):
+- Recovery after flips (continual runs): mean log recovery steps over the switches that flip the action labels.
+- Fresh-network learning speed (reinit runs, the confound check): mean log steps to reach 475 over all switches.
+
+Both are reported as IQM over seeds with 95% bootstrap CIs per condition, with 
+the contrasts equivariant - standard and equivariant - augment. Neither
+is normalized by the reference: the probe and the gap already measure plasticity 
+relative to a fresh network, so these two report raw recovery and raw 
+learning speed side by side.
