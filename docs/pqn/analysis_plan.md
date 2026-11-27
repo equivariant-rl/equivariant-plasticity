@@ -34,3 +34,17 @@ Seeds 0-9 (unit of analysis = seed). Task sequence fixed (task_seed 0).
 ## Interpreting a null result
 - A contrast whose 95% CI includes 0 is reported as "no detectable difference at 10 seeds", with the CI width, not as evidence of no effect. 
 - If the standard network's probe plasticity loss is itself indistinguishable from 0, the architecture contrasts are not interpretable and are reported as such.
+
+## Addendum: extra PQN blocks (11/27/26, written before any block run) 
+Same testbed (`experiments/configs/pqn_main.yaml`), seeds 0-4, results in `results/pqn_blocks/<block>/`.
+
+- `redo`: standard network + ReDo, `intervention_every=100000` global steps (3 resets per task), `redo_tau=0.025`. ReDo's batch is the most recent training states, not reflected. Reference: the main grid's standard reinit runs.
+- `equiv_redo`: equivariant network + ReDo, same settings. Reference: the main grid's equivariant reinit runs.
+- `ln_off`: standard and equivariant networks with `layer_norm=false`, each with its own reinit reference.
+- `matched_compute`: standard network with `hidden=91` (about sqrt(2) x 64, so its cost per forward pass roughly matches the equivariant network's two passes), with its own reinit reference.
+- `reinit_agent`: standard network with `reinit_per_task=agent`, a sensitivity check on the reference. The main grid's standard continual runs are rescored against it.
+
+Outcome: the primary probe outcome of the main analysis. Contrasts, each IQM difference with a 95% bootstrap CI: 
+redo - standard; equiv_redo - equivariant; with LayerNorm off, equivariant - standard; equivariant - matched_compute; and the standard probe outcome with the agent reference minus with the network reference.
+
+These blocks are exploratory: no multiplicity correction, and no claim's based on them alone.
