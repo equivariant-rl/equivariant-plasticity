@@ -15,6 +15,8 @@ eval is already >= 475. Weight norm and srank are at the end of task 19, continu
 | Thu 11/26 | e59c952 | `levers/ln_off` | LayerNorm off | not run | 13/20 | -0.84 -> -0.77 | -0.004 to +0.003 | 60% | 34.7 / 21.7 | 9.3 / 13.3 | No plasticity loss; tasks too similar | 
 | Thu 11/26 | e59c952 | `levers/hidden32` | hidden 32 | not run | 13/20 | -0.83 -> -0.75 | +0.001 to +0.005 | 70% | 24.1 / 16.3 | 14.0 / 14.3 | Passes the pilot rule, but the drift is negligible, not counted | 
 | Thu 11/26 | e59c952 | `levers/epochs4` | epochs 4 | not run | 17/20 | -0.18 -> -0.17 | -0.003 to -0.002 | 72% | 33.5 / 20.5 | 16.0 / 34.0 | No plasticity loss; best reference; chosen as base for the swap runs |
+| Thu 11/26 | a3ef57b | `levers/long300k` | epochs 4, 300k steps per task | not run | 15/20 | -0.12 -> -0.10 | +0.000 to +0.001 | 77% | | | Passes the pilot rule, but the drift is negligible; not counted | 
+| Thu 11/26 | a3ef57b | `levers/swap05` | epochs 4, 300k, swap_prob 0.5 | not run | 17/20 | -0.13 -> -0.11 | -0.000 to +0.001 | 84% | | | No plasticity loss; flips break the policy (return 12) but it recovers in a median of 12.9k steps vs 46k for reinit |
 
 ## Notes
 

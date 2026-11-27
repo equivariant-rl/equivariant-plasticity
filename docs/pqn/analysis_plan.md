@@ -1,0 +1,35 @@
+# Analysis Plan: PQN Main grid
+
+11/26/26
+Pilot history: docs/pqn/pilot_log.md
+
+## Question 
+Do equivariant networks lose less plasticity than standard networks in continual RL, 
+and is any benefit due to the architecture rather than to seeing reflected data?
+
+## Testbed
+`experiments/configs/pqn_main.yaml`: CartPole-v1, PQN, LayerNorm, hidden 64, epochs 4,
+20 tasks x 300k steps, physics + reward shifts, action-label swap with p = 0.5. 
+Chosen because no pilot setting showed plasticity loss in returns, while a pilot trainability
+probe showed continual networks losing trainability relative to the reinit reference (2.2-2.6x by task 19).
+
+## Conditions
+standard, augment (standard network + reflection augmentation), equivariant.
+Each runs continual and with a reinit reference of the same network kind (`reinit_per_task=network`).
+Seeds 0-9 (unit of analysis = seed). Task sequence fixed (task_seed 0).
+
+## Outcomes
+- Primary: probe plasticity loss = mean over checkpoints after tasks 10-19 of log (probe loss continual / probe loss reinit), with fixed equivariant random targets on the reference states.
+- Secondary: plasticity gap (1 - AUC continual / AUC reinit, mean over tasks 10-19); recovery time after action-flip switches; srank, dormant fraction, weight norm at task 19.
+- Probe settings (targets, optimizer, fit steps, reference states) are fixed in `scripts/trainability_probe.py` and committed before any main-grid probe result is examined.
+
+## Analysis
+- Contrasts: delta_arch = equivariant - standard; delta_aug = equivariant - augment
+- Sign convention: delta < 0 means the equivariant network loses less plasticity.
+- IQM over seeds with 95% stratified bootstrap CIs (10,000 resamples); Holm correction over the two contrasts on the primary outcome.
+- Diagnostics vs probe loss: correlation controlling for task index.
+- Runs with git_dirty = true or without run_info.jsonl are excluded and rerun.
+
+## Interpreting a null result
+- A contrast whose 95% CI includes 0 is reported as "no detectable difference at 10 seeds", with the CI width, not as evidence of no effect. 
+- If the standard network's probe plasticity loss is itself indistinguishable from 0, the architecture contrasts are not interpretable and are reported as such.

@@ -223,3 +223,4 @@ results/
 *.pt
 wandb/
 .DS_Store
+slurm_logs/
