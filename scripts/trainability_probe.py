@@ -112,6 +112,8 @@ def probe_run(run_dir: str, steps: int = PROBE_STEPS, n_states: int = PROBE_STAT
     Returns: 
         pd.DataFrame: one row per checkpoint (task_id, probe_loss, plus the run's labels).
     """
+    run_dir = os.path.normpath(run_dir)
+
     cfg = load_config(os.path.join(run_dir, "config.yaml"))
     sym = SYMMETRIES[cfg.env_id]
 

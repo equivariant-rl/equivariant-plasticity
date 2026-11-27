@@ -29,6 +29,7 @@ Seeds 0-9 (unit of analysis = seed). Task sequence fixed (task_seed 0).
 - IQM over seeds with 95% stratified bootstrap CIs (10,000 resamples); Holm correction over the two contrasts on the primary outcome.
 - Diagnostics vs probe loss: correlation controlling for task index.
 - Runs with git_dirty = true or without run_info.jsonl are excluded and rerun.
+- (11/27/26) Before any main grid result, the reference for each continual seed is the mean over reinit seeds of the same condition (log probe loss for the probe; AUC for the gap), since reinit runs reseed at every switch and are not paired by seed. The bootstrap resamples continual and reinit runs separately. Two-sided p-values come from the bootstrap distribution of each contrast.
 
 ## Interpreting a null result
 - A contrast whose 95% CI includes 0 is reported as "no detectable difference at 10 seeds", with the CI width, not as evidence of no effect. 
