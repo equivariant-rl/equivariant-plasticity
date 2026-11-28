@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Main PQN results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds [95\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus that of fresh networks (0 = no plasticity loss; lower is better). Steps: typical steps to reach a return of 475 (lower is better); contrasts are ratios. $^\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts.}
+\label{tab:main}
+\begin{tabular}{lccccc}
+\toprule
+Outcome & Standard & Augment & Equivariant & Equiv.\,$-$\,Std. & Equiv.\,$-$\,Aug. \\
+\midrule
+Probe plasticity loss$^\dagger$ & \begin{tabular}[t]{@{}c@{}}$0.82$ \\ {\footnotesize [$0.70$, $0.91$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.88$ \\ {\footnotesize [$0.77$, $0.97$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.83$ \\ {\footnotesize [$0.65$, $0.99$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.00$ ($p=1.00$) \\ {\footnotesize [$-0.19$, $0.20$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.05$ ($p=1.00$) \\ {\footnotesize [$-0.25$, $0.15$]}\end{tabular} \\ \addlinespace
+Plasticity gap (return) & \begin{tabular}[t]{@{}c@{}}$-0.108$ \\ {\footnotesize [$-0.118$, $-0.100$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.048$ \\ {\footnotesize [$-0.050$, $-0.045$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.037$ \\ {\footnotesize [$-0.040$, $-0.034$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.071$ ($p<0.001$) \\ {\footnotesize [$0.063$, $0.081$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.010$ ($p<0.001$) \\ {\footnotesize [$0.006$, $0.015$]}\end{tabular} \\ \addlinespace
+Recovery after flips (steps) & \begin{tabular}[t]{@{}c@{}}13.1k \\ {\footnotesize [12.0, 14.5]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}10.0k \\ {\footnotesize [9.7, 10.4]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}9.7k \\ {\footnotesize [9.4, 10.2]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.74 ($p<0.001$) \\ {\footnotesize [0.67, 0.82]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.98 ($p=0.47$) \\ {\footnotesize [0.93, 1.03]}\end{tabular} \\ \addlinespace
+Fresh-network learning (steps) & \begin{tabular}[t]{@{}c@{}}46.2k \\ {\footnotesize [41.8, 50.5]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}32.8k \\ {\footnotesize [31.6, 33.6]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}29.8k \\ {\footnotesize [27.5, 31.3]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.65 ($p<0.001$) \\ {\footnotesize [0.57, 0.72]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.91 ($p=0.004$) \\ {\footnotesize [0.84, 0.96]}\end{tabular} \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}

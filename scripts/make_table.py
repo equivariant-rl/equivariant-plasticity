@@ -1,0 +1,244 @@
+"""
+LaTeX results tables, generated from the analysis CSVs (no numbers typed by hand).
+
+    table_main.tex         probe (primary), plasticity gap, recovery after flips,
+                           and fresh-network learning speed: per condition and
+                           both contrasts (equivariant - standard, equivariant - augment)
+    table_diagnostics.tex  srank, dormant fraction, weight norm at task 19, continual
+                           and fresh networks, with contrasts on continual runs
+    table_blocks.tex       every block arm and the five block contrasts
+
+Every cell is IQM over seeds [95% stratified bootstrap CI]. Recovery and learning
+speed are shown as typical steps (exp of the mean log steps) and their contrasts as
+ratios; p-values are bootstrap p-values, Holm-corrected for the primary outcome only.
+
+Run from the repo root, after analyze_main, analyze_recovery, analyze_diagnostics,
+and analyze_blocks:
+    python -m scripts.make_table
+
+Writes paper/tables/table_main.tex, table_diagnostics.tex (full width) and
+table_blocks.tex (one column), plus a .png of each for slides, the poster, or a
+quick look. Needs \\usepackage{booktabs} in the paper; the PNGs need pdflatex
+and pdftoppm on the PATH (skipped with a warning if either is missing).
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import tempfile
+
+import numpy as np
+import pandas as pd
+from PIL import Image, ImageOps
+
+CONDS = ["standard", "augment", "equivariant"]
+CONTRASTS = ["delta_arch", "delta_aug"]
+HEADER = ["Standard", "Augment", "Equivariant", "Equiv.\\,$-$\\,Std.", "Equiv.\\,$-$\\,Aug."]
+
+
+def num(x: float, d: int = 2) -> str:
+    """A number in math mode, so negatives get a real minus sign."""
+    return f"${x:.{d}f}$"
+
+
+def stack(top: str, bottom: str) -> str:
+    """Two lines in one cell: the estimate on top, its CI below in smaller type."""
+    return f"\\begin{{tabular}}[t]{{@{{}}c@{{}}}}{top} \\\\ {{\\footnotesize {bottom}}}\\end{{tabular}}"
+
+
+def interval(est: float, lo: float, hi: float, d: int = 2, extra: str = "") -> str:
+    """Estimate (plus optional p-value) on top, its 95% CI below."""
+    top = num(est, d) + (f" ({extra})" if extra else "")
+    return stack(top, f"[{num(lo, d)}, {num(hi, d)}]")
+
+
+def pval(p: float) -> str:
+    """Bootstrap p-value; 10,000 resamples cannot resolve below 0.001."""
+    if p < 0.001:
+        return "$p<0.001$"
+    return f"$p={p:.3f}$" if p < 0.01 else f"$p={p:.2f}$"   # 3 decimals so 0.004 is not shown as 0.00
+
+
+def steps(r: pd.Series) -> str:
+    """Typical steps in thousands, from IQM and CI of mean log steps."""
+    return stack(f"{np.exp(r.iqm) / 1e3:.1f}k", f"[{np.exp(r.ci_low) / 1e3:.1f}, {np.exp(r.ci_high) / 1e3:.1f}]")
+
+
+def ratio(r: pd.Series) -> str:
+    """A log-scale contrast as a ratio of typical steps, with its CI and p-value."""
+    return stack(f"$\\times${np.exp(r.iqm):.2f} ({pval(r.p)})", f"[{np.exp(r.ci_low):.2f}, {np.exp(r.ci_high):.2f}]")
+
+
+def table(rows: list[list[str]], header: list[str], first: str, caption: str, label: str,
+          wide: bool = True) -> str:
+    """
+    A booktabs table with a left-aligned first column and two-line cells.
+
+    Args:
+        rows (list): one list of cell strings per row; a row of [None] adds a midrule.
+        header (list): column headers after the first.
+        first (str): header of the first column.
+        caption (str): table caption.
+        label (str): LaTeX label.
+        wide (bool): table* across both columns (True) or table in one column (False).
+
+    Returns:
+        str: the LaTeX source.
+    """
+    env = "table*" if wide else "table"
+    lines = [f"\\begin{{{env}}}[t]", "\\centering", "\\small", "\\setlength{\\tabcolsep}{4pt}",
+             f"\\caption{{{caption}}}", f"\\label{{{label}}}",
+             "\\begin{tabular}{l" + "c" * len(header) + "}", "\\toprule",
+             " & ".join([first] + header) + " \\\\", "\\midrule"]
+    for row in rows:
+        # Each row holds two-line cells, so add a little space after it
+        lines.append("\\midrule" if row == [None] else " & ".join(row) + " \\\\ \\addlinespace")
+    lines += ["\\bottomrule", "\\end{tabular}", f"\\end{{{env}}}"]
+    return "\n".join(lines) + "\n"
+
+
+def main_table(root: str) -> str:
+    """Primary and secondary outcomes of the main grid."""
+    s = pd.read_csv(os.path.join(root, "summary.csv")).set_index(["outcome", "estimate"])
+    r = pd.read_csv(os.path.join(root, "recovery_summary.csv")).set_index(["outcome", "estimate"])
+
+    rows = []
+    # Probe (primary): Holm-corrected p for the contrasts
+    rows.append(["Probe plasticity loss$^\\dagger$"]
+                + [interval(*s.loc[("probe", c), ["iqm", "ci_low", "ci_high"]]) for c in CONDS]
+                + [interval(*s.loc[("probe", c), ["iqm", "ci_low", "ci_high"]],
+                            extra=pval(s.loc[("probe", c), "p_holm"])) for c in CONTRASTS])
+    # Plasticity gap (secondary): uncorrected p
+    rows.append(["Plasticity gap (return)"]
+                + [interval(*s.loc[("gap", c), ["iqm", "ci_low", "ci_high"]], d=3) for c in CONDS]
+                + [interval(*s.loc[("gap", c), ["iqm", "ci_low", "ci_high"]], d=3,
+                            extra=pval(s.loc[("gap", c), "p"])) for c in CONTRASTS])
+    # Recovery and learning speed: typical steps, contrasts as ratios
+    for name, label in [("recovery_after_flips", "Recovery after flips (steps)"),
+                        ("fresh_learning_speed", "Fresh-network learning (steps)")]:
+        rows.append([label] + [steps(r.loc[(name, c)]) for c in CONDS]
+                    + [ratio(r.loc[(name, c)]) for c in CONTRASTS])
+
+    caption = ("Main PQN results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds "
+               "[95\\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus "
+               "that of fresh networks (0 = no plasticity loss; lower is better). Steps: typical steps "
+               "to reach a return of 475 (lower is better); contrasts are ratios. "
+               "$^\\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts.")
+    return table(rows, HEADER, "Outcome", caption, "tab:main")
+
+
+def diagnostics_table(root: str) -> str:
+    """Diagnostics at the end of task 19, continual and fresh networks."""
+    d = pd.read_csv(os.path.join(root, "diagnostics_summary.csv")).set_index(["diagnostic", "runs", "estimate"])
+
+    rows = []
+    for k, label in [("srank", "srank"), ("dormant/mean", "Dormant fraction"), ("weight_norm", "Weight norm")]:
+        dec = 1 if k != "dormant/mean" else 3
+        rows.append([f"{label}, continual"]
+                    + [interval(*d.loc[(k, "none", c), ["iqm", "ci_low", "ci_high"]], d=dec) for c in CONDS]
+                    + [interval(*d.loc[(k, "none", c), ["iqm", "ci_low", "ci_high"]], d=dec,
+                                extra=pval(d.loc[(k, "none", c), "p"])) for c in CONTRASTS])
+        rows.append([f"{label}, fresh"]
+                    + [interval(*d.loc[(k, "network", c), ["iqm", "ci_low", "ci_high"]], d=dec) for c in CONDS]
+                    + ["", ""])
+
+    caption = ("Diagnostics at the end of task 19 (exploratory; no multiplicity correction). IQM over 10 "
+               "seeds [95\\% bootstrap CI]. srank and dormant fraction swing strongly from task to task "
+               "(Appendix figure), so their task-19 contrasts are fragile.")
+    return table(rows, HEADER, "Diagnostic", caption, "tab:diagnostics")
+
+
+def blocks_table(blocks_root: str) -> str:
+    """Every block arm and the five block contrasts."""
+    b = pd.read_csv(os.path.join(blocks_root, "blocks_summary.csv")).set_index("estimate")
+
+    arms = [("standard", "Standard"), ("equivariant", "Equivariant"),
+            ("redo", "Standard + ReDo"), ("equiv_redo", "Equivariant + ReDo"),
+            ("matched_compute", "Standard, matched compute"),
+            ("standard_agent_ref", "Standard, agent reference"),
+            ("ln_off_standard", "Standard, no LayerNorm"), ("ln_off_equivariant", "Equivariant, no LayerNorm")]
+    contrasts = [("redo - standard", "ReDo $-$ standard"),
+                 ("equiv_redo - equivariant", "Equiv.\\ + ReDo $-$ equiv."),
+                 ("equivariant - matched_compute", "Equiv.\\ $-$ matched compute"),
+                 ("agent ref - network ref (standard)", "Agent $-$ network reference"),
+                 ("ln_off: equivariant - standard", "No LayerNorm: equiv.\\ $-$ std.")]
+
+    rows = [[label, f"{int(b.loc[a, 'n_continual'])}", interval(*b.loc[a, ["iqm", "ci_low", "ci_high"]])]
+            for a, label in arms]
+    rows.append([None])
+    rows += [[label, "", interval(*b.loc[c, ["iqm", "ci_low", "ci_high"]], extra=pval(b.loc[c, "p"]))]
+             for c, label in contrasts]
+
+    caption = ("Extra PQN blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe "
+               "plasticity loss over tasks 10--19, IQM [95\\% bootstrap CI]. LayerNorm-off arms are "
+               "measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91.")
+    return table(rows, ["Seeds", "Probe plasticity loss"], "Arm or contrast", caption, "tab:blocks", wide=False)
+
+def render_png(tex: str, wide: bool, png_path: str, dpi: int = 300) -> None:
+    """
+    Renders one table to a tightly cropped PNG: compiles it alone on a page as
+    wide as the paper's text (7 in) or one column (3.3 in), rasterizes the page,
+    and crops the white margin. The caption is kept without its "Table N:" label,
+    since the number depends on where the table ends up.
+
+    Args:
+        tex (str): the table's LaTeX source, as written to the .tex file.
+        wide (bool): full-width table (True) or one-column table (False).
+        png_path (str): where to write the PNG.
+        dpi (int): resolution of the PNG.
+
+    Returns:
+        None
+    """
+    width = 7.0 if wide else 3.3
+    # A float can't sit alone on a page reliably, so pin it in place with [H] (float package)
+    body = tex.replace("table*", "table").replace("[t]", "[H]")
+    doc = ("\\documentclass{article}\n"
+           f"\\usepackage[paperwidth={width + 0.4}in,paperheight=11in,margin=0.2in]{{geometry}}\n"
+           "\\usepackage{booktabs}\n\\usepackage{float}\n\\pagestyle{empty}\n"
+           # Caption text only: each PNG is compiled alone, so "Table 1:" would be wrong for most
+           "\\makeatletter\\long\\def\\@makecaption#1#2{#2\\par\\vskip\\belowcaptionskip}\\makeatother\n"
+           "\\begin{document}\n" + body + "\\end{document}\n")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, "t.tex"), "w") as f:
+            f.write(doc)
+        subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "t.tex"],
+                       cwd=tmp, check=True, capture_output=True)
+        subprocess.run(["pdftoppm", "-png", "-r", str(dpi), "-singlefile", "t.pdf", "t"],
+                       cwd=tmp, check=True, capture_output=True)
+
+        # Crop to the ink, keeping a small white border
+        img = Image.open(os.path.join(tmp, "t.png")).convert("RGB")
+        left, top, right, bottom = ImageOps.invert(img.convert("L")).getbbox()
+        pad = dpi // 15
+        img.crop((left - pad, top - pad, right + pad, bottom + pad)).save(png_path)
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--blocks-root", default="results/pqn_blocks")
+    p.add_argument("--out", default="paper/tables")
+    a = p.parse_args()
+
+    os.makedirs(a.out, exist_ok=True)
+    can_render = all(shutil.which(tool) for tool in ["pdflatex", "pdftoppm"])
+    if not can_render:
+        print("warning: pdflatex or pdftoppm not found; writing .tex only, no PNGs")
+
+    # (file name, LaTeX source, full width?)
+    for name, tex, wide in [("table_main", main_table(a.root), True),
+                            ("table_diagnostics", diagnostics_table(a.root), True),
+                            ("table_blocks", blocks_table(a.blocks_root), False)]:
+        with open(os.path.join(a.out, f"{name}.tex"), "w") as f:
+            f.write(tex)
+        print(f"table: {os.path.join(a.out, name + '.tex')}")
+
+        if can_render:
+            render_png(tex, wide, os.path.join(a.out, f"{name}.png"))
+            print(f"table: {os.path.join(a.out, name + '.png')}")
+
+
+if __name__ == "__main__":
+    main()
