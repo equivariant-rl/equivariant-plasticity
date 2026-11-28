@@ -109,11 +109,11 @@ def recovery_time(ep: pd.DataFrame, threshold: float = SOLVED, window: int = REC
         window (int): number of consecutive episodes averaged.
 
     Returns: 
-        pd.DataFrame: one row per (run, task > 0) with columns "flip" and 
+        pd.DataFrame: one row per (run, task > 0) with columns "steps_per_task", "flip" and 
         "recovery_steps" (global steps after the switch; NaN if never re-solved).
     """
     ep = ep[~ep.cut & (ep.task_id > 0)].sort_values("global_step")
-    keys = CONDITION + ["intervention", "reinit", "seed", "run_dir", "task_id", "flip"]
+    keys = CONDITION + ["intervention", "reinit", "seed", "run_dir", "steps_per_task", "task_id", "flip"]
 
     rows = []
     for key, g in ep.groupby(keys, dropna=False): 
