@@ -107,7 +107,8 @@ def main():
             C = seeds_by_task(diag, cond, "none", k)
             mid, lo, hi = iqm_band(C.to_numpy(), rng) 
             ax.fill_between(C.columns, lo, hi, color=s["color"], alpha=0.15, lw = 0) 
-            ax.plot(C.columns, mid, color=s["color"], ls=s["ls"], lw = 1.5, label=s["short"])
+            ax.plot(C.columns, mid, color=s["color"], ls=s["ls"], lw=1.5,
+                    marker=s["marker"], ms=3, label=s["short"])
 
         ax.set_title(ylabel, loc="left", color=INK, fontsize=8)
         ax.set_xlabel("Task")

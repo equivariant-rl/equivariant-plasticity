@@ -34,17 +34,17 @@ from scripts.plot_main import STYLE, INK, MUTED, GRID, style_axes
 
 BLUE, GREEN = STYLE["standard"]["color"], STYLE["equivariant"]["color"]
 
-# (panel title, [(arm in analyze_blocks.ARMS, legend label, color, line style), ...])
+# (panel title, [(arm in analyze_blocks.ARMS, legend label, color, line style, marker), ...])
 PANELS = [
-    ("(a) ReDo", [("standard", "Standard", BLUE, "-"),
-                  ("equivariant", "Equivariant", GREEN, "-"),
-                  ("redo", "Standard + ReDo", BLUE, ":"),
-                  ("equiv_redo", "Equivariant + ReDo", GREEN, ":")]),
-    ("(b) Compute and reference", [("standard", "Standard", BLUE, "-"),
-                                   ("matched_compute", "Matched compute", MUTED, "--"),
-                                   ("standard_agent_ref", "Agent reference", MUTED, ":")]),
-    ("(c) No LayerNorm", [("ln_off_standard", "Standard", BLUE, "-"),
-                          ("ln_off_equivariant", "Equivariant", GREEN, "-")]),
+    ("(a) ReDo", [("standard", "Standard", BLUE, "-", "o"),
+                  ("equivariant", "Equivariant", GREEN, "-", "^"),
+                  ("redo", "Standard + ReDo", BLUE, ":", "o"),
+                  ("equiv_redo", "Equivariant + ReDo", GREEN, ":", "^")]),
+    ("(b) Compute and reference", [("standard", "Standard", BLUE, "-", "o"),
+                                   ("matched_compute", "Matched compute", MUTED, "--", "s"),
+                                   ("standard_agent_ref", "Agent reference", MUTED, ":", "D")]),
+    ("(c) No LayerNorm", [("ln_off_standard", "Standard", BLUE, "-", "o"),
+                          ("ln_off_equivariant", "Equivariant", GREEN, "-", "^")]),
 ]
 
 def arm_tables(df, arm: str): 
@@ -83,11 +83,11 @@ def main():
         ax.axvspan(am.LATE_TASKS[0] - 0.5, am.LATE_TASKS[-1] + 0.5, color=GRID, alpha=0.6, lw=0)
         ax.axhline(0, color=MUTED, lw=0.8)
 
-        for arm, label, color, ls in arms:
+        for arm, label, color, ls, marker in arms:
             C, R = arm_tables(df, arm)
             t, mid, lo, hi = ph.block_curve(C, R, am.probe_outcome, rng)
             ax.fill_between(t, lo, hi, color=color, alpha=0.12, lw=0)
-            ax.plot(t, mid, color=color, ls=ls, lw=1.5, label=label)
+            ax.plot(t, mid, color=color, ls=ls, lw=1.5, marker=marker, ms=4, label=label)
 
         # Label the blocks rather than single tasks, as in the headline figure
         starts = range(0, 20, ph.BLOCK)
