@@ -14,6 +14,10 @@ import yaml
 RUN_FIELDS = ("env_id", "algo", "network", "augment", "layer_norm", "hidden",
               "intervention", "reinit_per_task", "seed", "n_tasks", "steps_per_task")
 
+# Files a run writes; a folder holding any of them is a run folder, even a half-copied one
+RUN_MARKERS = ("config.yaml", "run_info.jsonl", "provenance.yaml", "train.jsonl",
+               "episodes.jsonl", "eval.jsonl", "diagnostics.jsonl")
+
 def _read_jsonl(path: str) -> list[dict]: 
     """
     Reads a JSON-lines file into a list of dicts. 
@@ -29,18 +33,26 @@ def _read_jsonl(path: str) -> list[dict]:
 
 def find_runs(root: str) -> tuple[list[str], list[str]]:
     """
-    Finds every run folder under root, split into finished and unfinished runs. 
-    A run is finsihed when it wrote run_info.jsonl (the runner writes it last). 
+    Finds every run folder under root, split into finished and unfinished runs.
 
-    Args: 
-        root (str): folder to search recursively. 
+    A folder counts as a run folder if it holds any file a run writes (RUN_MARKERS),
+    so an incomplete copy that lost config.yaml is still found rather than silently
+    missing from the analysis. A run is finished only when it has both config.yaml
+    (written first) and run_info.jsonl (written last); everything else is unfinished.
 
-    Returns: 
+    Args:
+        root (str): folder to search recursively.
+
+    Returns:
         tuple[list[str], list[str]]: (finished run folders, unfinished run folders).
     """
-    started = {os.path.dirname(p) for p in glob.glob(os.path.join(root, "**", "config.yaml"), recursive=True)}
-    finished = {d for d in started if os.path.exists(os.path.join(d, "run_info.jsonl"))}
-    return sorted(finished), sorted(started - finished)
+    seen = set()
+    for name in RUN_MARKERS:
+        seen |= {os.path.dirname(p) for p in glob.glob(os.path.join(root, "**", name), recursive=True)}
+
+    finished = {d for d in seen
+                if all(os.path.exists(os.path.join(d, f)) for f in ("config.yaml", "run_info.jsonl"))}
+    return sorted(finished), sorted(seen - finished)
 
 def read_run_config(run_dir: str) -> dict: 
     """
