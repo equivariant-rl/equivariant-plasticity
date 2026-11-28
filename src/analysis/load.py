@@ -138,3 +138,40 @@ def load_episodes(root: str) -> pd.DataFrame:
             rows.append({**meta, **rec, "flip": flips.get(rec["task_id"], False)})
 
     return pd.DataFrame(rows)
+
+# Diagnostics compared at the end of each task (when the probe checkpoint is saved)
+DIAGNOSTICS = ("srank", "erank", "weight_norm", "dormant/mean")
+
+def load_diagnostics(root: str) -> pd.DataFrame:
+    """
+    Loads the end-of-task diagnostics of every finished run under root: for each 
+    run and task, the last diagnostic snapshot logged during that task, which is
+    the closest to the end-of-task checkpoint the probe uses. 
+
+    Args: 
+        root (str): folder to search recursively.
+
+    Returns: 
+        pd.DataFrame: one row per (run, task), with columns RUN_FIELDS + run_dir,
+        reinit, task_id, global_step, and the DIAGNOSTICS columns.
+    """
+    finished, unfinished = find_runs(root) 
+
+    for d in unfinished:
+        print(f"warning: unfinished run (no run_info.jsonl), skipped: {d}")
+
+    rows =[]
+    for d in finished: 
+        meta = read_run_config(d) 
+
+        # Keep the last snapshot of each task (records are in step order) 
+        last = {}
+        for rec in _read_jsonl(os.path.join(d, "diagnostics.jsonl")):
+            if rec.get("net", "q") == "q":
+                last[rec["task_id"]] = rec
+
+        for task_id, rec in sorted(last.items()):
+            rows.append({**meta, "task_id": task_id, "global_step": rec["global_step"],
+                         **{k: rec[k] for k in DIAGNOSTICS}})
+
+    return pd.DataFrame(rows)
