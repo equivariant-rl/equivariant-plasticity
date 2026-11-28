@@ -46,3 +46,16 @@ def test_probe_run_writes_one_row_per_checkpoint(tmp_path, network):
 
     after = torch.load(f"{run_dir}/ckpt_task01.pt")["q"]
     assert all(torch.equal(before[k], after[k]) for k in before)
+
+def test_targets_do_not_depend_on_the_run_architecture():
+    """
+    The probe targets must be identical for every run, including runs with a 
+    different hidden size or without LayerNorm (the matched-compute and LN-off blocks).
+    """
+    sym = SYMMETRIES["CartPole-v1"]
+    base = Config(algo="pqn", layer_norm=True, hidden=64)
+    S = torch.as_tensor(collect_reference_states(base, 64), dtype=torch.float32) 
+    Y = probe.equivariant_targets(base, sym, S) 
+
+    for other in [Config(algo="pqn", layer_norm=True, hidden=91), Config(algo="pqn", layer_norm=False)]:
+        torch.testing.assert_close(probe.equivariant_targets(other, sym, S), Y)

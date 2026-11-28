@@ -46,6 +46,9 @@ PROBE_BATCH = 256
 PROBE_STATES = 1024                 # reference states; the batch also holds each state's reflection (2x rows) 
 TARGET_SEED = 0                     # seeds the random target network (same targets for every run)
 FIT_SEED = 0                        # seeds the minibatch order (same order for every fit) 
+TARGET_HIDDEN = 64                  # target network architecture is fixed (the main grid's), so every run, 
+                                    # including the hidden-91 and LayerNorm-off blocks, get identical targets
+TARGET_LAYER_NORM = True
 
 def equivariant_targets(cfg, sym, S: torch.Tensor) -> torch.Tensor: 
     """
@@ -66,7 +69,8 @@ def equivariant_targets(cfg, sym, S: torch.Tensor) -> torch.Tensor:
     """
     # Same architecture family for every run, so targets don't depend on the run's
     # network kind
-    target_cfg = dataclasses.replace(cfg, network="standard", augment=False) 
+    target_cfg = dataclasses.replace(cfg, network="standard", augment=False,
+                                     hidden=TARGET_HIDDEN, layer_norm=TARGET_LAYER_NORM) 
     g = make_algorithm(target_cfg, sym, 10_000 + TARGET_SEED).networks()["q"]
 
     with torch.no_grad(): 
