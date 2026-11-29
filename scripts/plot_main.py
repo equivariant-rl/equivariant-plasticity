@@ -144,7 +144,7 @@ def main():
         s = STYLE[cond]
         t, mid, lo, hi = task_curve(*per_task_matrices(df, cond), rng) 
         ax1.fill_between(t, lo, hi, color=s["color"], alpha=0.15, lw=0) 
-        ax1.plot(t, mid, color=s["color"], ls=s["ls"], lw=1.5, marker=s["marker"], ms=3.5, label=s["label"])
+        ax1.plot(t, mid, color=s["color"], ls=s["ls"], lw=1.5, marker=s["marker"], ms=3.5, label=s["short"])
         ends.append((t[-1], mid[-1], s["short"]))
 
     # Label spacing
@@ -155,7 +155,7 @@ def main():
     ax1.set_xlim(-0.5, 19.5) 
     ax1.set_xticks(range(0, 20, 2))
     ax1.set_xlabel("Task") 
-    ax1.set_ylabel("Probe plasticity loss\n(log loss ratio vs. reinit)")
+    ax1.set_ylabel("Probe plasticity loss\n(log loss ratio vs. fresh network)")
     ax1.set_title("(a)", loc="left", color=INK, fontsize=8)
     style_axes(ax1) 
 
@@ -185,7 +185,8 @@ def main():
     fig.legend(*ax1.get_legend_handles_labels(), loc="outside upper center", ncol=len(conds), frameon=False) 
 
     for ext in ["pdf", "png"]:
-        fig.savefig(os.path.join(a.root, f"fig_probe.{ext}"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(a.root, f"fig_probe.{ext}"), dpi=300, bbox_inches="tight",
+                    metadata={"CreationDate": None} if ext == "pdf" else None)
     print(f"figure: {os.path.join(a.root, 'fig_probe.pdf')}")
 
 if __name__ == "__main__":

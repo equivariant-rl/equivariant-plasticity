@@ -147,7 +147,7 @@ def main():
     ax2.set_xticks(centers, [f"{s}-{s + BLOCK - 1}" for s in range(0, 20, BLOCK)])
     ax2.set_xlim(-0.5, 19.5) 
     ax2.set_xlabel(f"Tasks (blocks of {BLOCK})")
-    ax2.set_ylabel("Probe plasticity loss\n(log loss ratio vs. reinit)")
+    ax2.set_ylabel("Probe plasticity loss\n(log loss ratio vs. fresh network)")
     ax2.set_title("(b)", loc="left", color=INK, fontsize=8)
     style_axes(ax2) 
 
@@ -155,7 +155,8 @@ def main():
     fig.legend(*ax1.get_legend_handles_labels(), loc="outside upper center", ncol=len(conds), frameon=False) 
 
     for ext in ["pdf", "png"]:
-        fig.savefig(os.path.join(a.root, f"fig_headline.{ext}"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(a.root, f"fig_headline.{ext}"), dpi=300, bbox_inches="tight",
+                    metadata={"CreationDate": None} if ext == "pdf" else None)
     print(f"figure: {os.path.join(a.root, 'fig_headline.pdf')}")
 
 if __name__ == "__main__":

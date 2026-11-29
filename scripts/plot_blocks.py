@@ -102,7 +102,8 @@ def main():
     axes[0].set_ylabel("Probe plasticity loss\n(log loss ratio vs. fresh network)")
 
     for ext in ["pdf", "png"]:
-        fig.savefig(os.path.join(a.blocks_root, f"fig_blocks.{ext}"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(a.blocks_root, f"fig_blocks.{ext}"), dpi=300, bbox_inches="tight",
+                    metadata={"CreationDate": None} if ext == "pdf" else None)
     print(f"figure: {os.path.join(a.blocks_root, 'fig_blocks.pdf')}")
 
 

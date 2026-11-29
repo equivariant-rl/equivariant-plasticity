@@ -1,0 +1,41 @@
+%% fig_method.tex: method schematic (equivariance by symmetrization), drawn in TikZ.
+%% Included from main.tex with \input{fig_method}. Hand-written, not generated.
+%%
+%% Q(s) = 1/2 [ f(s) + P f(g s) ]: the state and its mirror image go through the
+%% same network f (shared weights), the mirrored output has its two action values
+%% swapped (P), and the two are averaged. Then Q(g s) = P Q(s) for any weights.
+\begin{tikzpicture}[
+    font=\small,
+    >=latex,
+    box/.style={draw, rounded corners=2pt, minimum height=0.62cm, inner sep=3pt, align=center},
+    net/.style={box, minimum width=1.0cm, fill=black!6},
+    op/.style={box, minimum width=0.62cm},
+    arr/.style={->, thick},
+]
+    % Inputs
+    \node (s)  at (0, 0.75)  {$s$};
+    \node (gs) at (0, -0.75) {$g s$};
+    \draw[arr] (s) -- node[left, font=\scriptsize] {mirror} (gs);
+
+    % Shared network, drawn twice
+    \node[net] (f1) at (1.45, 0.75)  {$f_\theta$};
+    \node[net] (f2) at (1.45, -0.75) {$f_\theta$};
+    \draw[dashed, black!50] (f1) -- node[right, font=\scriptsize, black!70] {shared weights} (f2);
+    \draw[arr] (s)  -- (f1);
+    \draw[arr] (gs) -- (f2);
+
+    % Action swap on the mirrored branch
+    \node[op] (P) at (3.45, -0.75) {$P$};
+    \node[anchor=north, font=\scriptsize] at (P.south) {swap actions};
+    \draw[arr] (f2) -- node[above, font=\scriptsize] {$f_\theta(g s)$} (P);
+
+    % Average
+    \node[op] (avg) at (4.85, 0) {$\tfrac{1}{2}\Sigma$};
+    \draw[arr] (f1) -| node[above, pos=0.25, font=\scriptsize] {$f_\theta(s)$} (avg);
+    \draw[arr] (P)  -| (avg);
+
+    % Output
+    \node (Q) at (6.35, 0) {$Q(s)$};
+    \draw[arr] (avg) -- (Q);
+    \node[font=\scriptsize, align=center, black!70] at (6.35, -0.75) {$Q(g s) = P\,Q(s)$\\for any $\theta$};
+\end{tikzpicture}

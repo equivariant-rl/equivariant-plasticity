@@ -123,7 +123,8 @@ def main():
     fig.legend(handles, labels, loc="outside upper center", ncol = len(handles), frameon=False) 
 
     for ext in ["pdf", "png"]:
-        fig.savefig(os.path.join(a.root, f"fig_diagnostics.{ext}"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(a.root, f"fig_diagnostics.{ext}"), dpi=300, bbox_inches="tight",
+                    metadata={"CreationDate": None} if ext == "pdf" else None)
     print(f"figure: {os.path.join(a.root, 'fig_diagnostics.pdf')}")
 
 if __name__ == "__main__":
