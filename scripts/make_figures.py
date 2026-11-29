@@ -104,6 +104,7 @@ def main():
     run("scripts.plot_headline", *main_args)
     run("scripts.plot_diagnostics", *main_args)
     run("scripts.plot_blocks", *both_args)
+    run("scripts.plot_recovery", *main_args)
     run("scripts.make_table", "--root", a.main_root, "--blocks-root", a.blocks_root,
         "--out", os.path.join(a.paper, "tables"))
 
@@ -111,7 +112,8 @@ def main():
     out = os.path.join(a.paper, "figures")
     os.makedirs(out, exist_ok=True)
     figures = [(a.main_root, "fig_headline"), (a.main_root, "fig_probe"),
-               (a.main_root, "fig_diagnostics"), (a.blocks_root, "fig_blocks")]
+               (a.main_root, "fig_diagnostics"), (a.main_root, "fig_recovery"),
+               (a.blocks_root, "fig_blocks")]
     for root, name in figures:
         for ext in ["pdf", "png"]:
             shutil.copy2(os.path.join(root, f"{name}.{ext}"), os.path.join(out, f"{name}.{ext}"))
