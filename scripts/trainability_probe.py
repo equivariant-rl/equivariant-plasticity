@@ -50,6 +50,30 @@ TARGET_HIDDEN = 64                  # target network architecture is fixed (the 
                                     # including the hidden-91 and LayerNorm-off blocks, get identical targets
 TARGET_LAYER_NORM = True
 
+# The network probed (and checked for equivariance) in each algorithm, by its name in
+# networks(). It must output one value per action so it can fit the equivariant
+# targets: a Q-network or policy logits, not a state-value network (one output, and
+# invariant rather than equivariant).
+PROBE_NETWORK = {"pqn": "q"}
+
+def probe_network(cfg) -> str:
+    """
+    Name of the network to probe for the run's algorithm.
+
+    Args:
+        cfg (Config): the run's config.
+
+    Returns:
+        str: a key of the algorithm's networks().
+
+    Raises:
+        KeyError: if the algorithm has no entry in PROBE_NETWORK yet.
+    """
+    if cfg.algo not in PROBE_NETWORK:
+        raise KeyError(f"no probed network for algo '{cfg.algo}': add it to PROBE_NETWORK in "
+                       "scripts/trainability_probe.py (a network with one output per action)")
+    return PROBE_NETWORK[cfg.algo]
+
 def equivariant_targets(cfg, sym, S: torch.Tensor) -> torch.Tensor: 
     """
     Builds fixed random regression targets that respect the reflection symmetry.
@@ -68,8 +92,8 @@ def equivariant_targets(cfg, sym, S: torch.Tensor) -> torch.Tensor:
         torch.Tensor: targets, shape [n_states, n_actions].
     """
     # Same architecture family for every run, so targets don't depend on the run's
-    # network kind
-    target_cfg = dataclasses.replace(cfg, network="standard", augment=False,
+    # network kind or algorithm (always a PQN standard Q-network)
+    target_cfg = dataclasses.replace(cfg, algo="pqn", network="standard", augment=False,
                                      hidden=TARGET_HIDDEN, layer_norm=TARGET_LAYER_NORM) 
     g = make_algorithm(target_cfg, sym, 10_000 + TARGET_SEED).networks()["q"]
 
@@ -125,12 +149,13 @@ def probe_run(run_dir: str, steps: int = PROBE_STEPS, n_states: int = PROBE_STAT
     Y = equivariant_targets(cfg, sym, S) 
 
     # Network of the run's own kind; each checkpoint's weights are loaded into it
-    net = make_algorithm(cfg, sym, cfg.seed).networks()["q"]
+    name = probe_network(cfg)
+    net = make_algorithm(cfg, sym, cfg.seed).networks()[name]
 
     rows = []
     for path in sorted(glob.glob(os.path.join(run_dir, "ckpt_task*.pt"))):
         task_id = int(re.search(r"ckpt_task(\d+)\.pt$", path).group(1))
-        net.load_state_dict(torch.load(path)["q"])
+        net.load_state_dict(torch.load(path)[name])
         rows.append({"task_id": task_id, "probe_loss": probe_loss(net, S, Y, steps)})
 
     df = pd.DataFrame(rows).assign(**read_run_config(run_dir))

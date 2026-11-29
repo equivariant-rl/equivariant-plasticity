@@ -32,7 +32,7 @@ from src.analysis.load import find_runs, read_run_config
 from src.config import load_config
 from src.envs import SYMMETRIES
 from src.runner import collect_reference_states
-from scripts.trainability_probe import PROBE_STATES
+from scripts.trainability_probe import PROBE_STATES, probe_network
 
 TOLERANCE = 1e-5    # float32 rounding; the equivariant network must stay below this
 
@@ -81,11 +81,12 @@ def check_run(run_dir: str) -> pd.DataFrame:
     S = torch.as_tensor(collect_reference_states(cfg, PROBE_STATES), dtype=torch.float32) 
 
     # Network of the run's own kind; each checkpoint's weights are loaded into it
-    net = make_algorithm(cfg, sym, cfg.seed).networks()["q"]
+    name = probe_network(cfg)
+    net = make_algorithm(cfg, sym, cfg.seed).networks()[name]
 
     rows = []
     for path in sorted(glob.glob(os.path.join(run_dir, "ckpt_task*.pt"))):
-        net.load_state_dict(torch.load(path)["q"])
+        net.load_state_dict(torch.load(path)[name])
         err, agree = equivariance_error(net, sym, S) 
         rows.append({"task_id": int(re.search(r"ckpt_task(\d+)\.pt$", path).group(1)), 
                      "rel_error": err, "action_agree": agree})
