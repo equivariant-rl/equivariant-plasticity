@@ -1,0 +1,69 @@
+# PQN run log
+
+What was run for the paper, when, where, and at which commit. Every value below is
+read from the runs' own `provenance.yaml` and `run_info.jsonl` (or from git), not
+from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
+`analysis_plan.md`.
+
+## Environment (all runs)
+
+- Machine: Northeastern Explorer cluster, Slurm `short` partition, CPU only
+- Software: Python 3.12, torch 2.14.1, gymnasium 1.4.0, numpy 2.5.5 (`environment.yml`)
+- Launch script: `experiments/run_grid.sh` (one Slurm array task per run)
+- Every run records its commit, dirty flag, host, and Slurm job in `provenance.yaml`;
+  all 105 runs below are clean (`git_dirty: false`)
+
+## Main grid (`results/pqn_main/`)
+
+| | |
+|---|---|
+| Commit / tag | `575a77c` (`grid-pqn-v1`) |
+| Config | `experiments/configs/pqn_main.yaml`; commands in `experiments/commands/pqn_main.txt` |
+| Runs | 60 = 3 conditions (standard, augment, equivariant) × 10 seeds × {continual, reinit per task} |
+| Slurm jobs | 12174673 (array task 1, test), 12178823 (array tasks 2–60) |
+| Started / finished | Thu 11/26 19:46 – Thu 11/26 23:31 (cluster local time) |
+| Wall time per run | median 23 min, max 37 min, on 25 compute nodes |
+| Status | 60/60 finished, none missing, none rerun |
+| Copied to laptop | rsync Fri 11/27; one incomplete copy (4 runs missing config.yaml and run_info.jsonl) was re-copied before analysis. `find_runs` now flags such folders (`dfd2758`). |
+
+## Extra blocks (`results/pqn_blocks/`)
+
+| | |
+|---|---|
+| Commit / tag | `14a0163` (`blocks-pqn-v1`) |
+| Commands | `experiments/commands/pqn_blocks.txt` |
+| Runs | 45 = ReDo (5), equivariant + ReDo (5), LayerNorm off: standard and equivariant, continual and reinit (20), matched compute hidden 91, continual and reinit (10), agent reinit reference (5); seeds 0–4 |
+| Slurm job | 12191919 |
+| Started / finished | Fri 11/27 10:34 – Fri 11/27 11:19 |
+| Wall time per run | median 23 min, max 37 min, on 21 compute nodes |
+| Status | 45/45 finished, none missing, none rerun |
+
+## Trainability probe (laptop)
+
+- Code: `scripts/trainability_probe.py`, first at `765c642` (`probe-v1`); target network
+  pinned to hidden 64 with LayerNorm at `7990e99`, after which the main-grid probe results
+  were checked and are identical
+- Main grid: probed on the laptop Fri 11/27 (restarted once under `caffeinate` after an
+  interruption at 25/60; all 60 probed)
+- Blocks: probed on the laptop Fri 11/27 after `7990e99` (45/45)
+
+## Analysis
+
+- Everything (5 analyses, 5 figures, 3 tables) regenerates with
+  `python -m scripts.make_figures` (`f2e5ba1`; recovery figure added in `1d19d98`),
+  in about 10 minutes from the logs
+- A full rerun on Sat 11/28 reproduced every table byte-for-byte (fixed bootstrap seed)
+
+## Known nondeterminism
+
+- Runs are bitwise reproducible only on identical hardware: same-seed continual and reinit
+  runs can differ on task 0 when they land on different nodes (floating-point differences
+  that grow during RL training). The analysis never pairs runs by seed for this reason; each
+  continual run is compared with the mean over reference seeds.
+
+## Not run
+
+- Acrobot: nominal check failed its pre-set rule (see `pilot_log.md`); dropped and stated
+  as a limitation
+- P2 extras (shrink-and-perturb, network-size sweep, task-switch frequency,
+  symmetry-breaking test): not run; listed as future work
