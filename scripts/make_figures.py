@@ -16,8 +16,9 @@ by default and the probe.csv already in each run folder is used; pass --probe to
 redo it first.
 
 Run from the repo root:
-    python -m scripts.make_figures             # analyses, figures, tables
+    python -m scripts.make_figures             # PQN: analyses, figures, tables
     python -m scripts.make_figures --probe     # also re-probe every run first
+    python -m scripts.make_figures --algo sac  # discrete SAC: results/sac_main -> *_sac files
 
 Stops at the first step that fails.
 """
@@ -30,6 +31,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from scripts.make_table import ALGO_NAMES, suffix
 from src.analysis.load import find_runs
 
 
@@ -78,47 +80,60 @@ def probe_all(roots: list[str], jobs: int) -> None:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--main-root", default="results/pqn_main")
-    p.add_argument("--blocks-root", default="results/pqn_blocks")
+    p.add_argument("--algo", default="pqn", choices=list(ALGO_NAMES))
+    p.add_argument("--main-root", default=None, help="default results/<algo>_main")
+    p.add_argument("--blocks-root", default=None, help="default results/<algo>_blocks")
     p.add_argument("--paper", default="paper")
     p.add_argument("--probe", action="store_true", help="re-probe every run first (slow)")
     p.add_argument("--jobs", type=int, default=5, help="runs probed at once with --probe")
     a = p.parse_args()
+    main_root = a.main_root or f"results/{a.algo}_main"
+    blocks_root = a.blocks_root or f"results/{a.algo}_blocks"
+    has_blocks = os.path.isdir(blocks_root) and len(find_runs(blocks_root)[0]) > 0
 
-    main_args = ["--root", a.main_root]
-    both_args = ["--main-root", a.main_root, "--blocks-root", a.blocks_root]
+    main_args = ["--root", main_root]
+    both_args = ["--main-root", main_root, "--blocks-root", blocks_root]
     start = time.time()
 
     if a.probe:
-        probe_all([a.main_root, a.blocks_root], a.jobs)
+        probe_all([main_root] + ([blocks_root] if has_blocks else []), a.jobs)
 
     # Analyses (each writes CSVs next to the runs)
     run("scripts.analyze_main", *main_args)
     run("scripts.analyze_recovery", *main_args)
     run("scripts.analyze_diagnostics", *main_args)
     run("scripts.check_equivariance", *main_args)
-    run("scripts.analyze_blocks", *both_args)
+    if has_blocks:
+        run("scripts.analyze_blocks", *both_args)
+    else:
+        print(f"\n=== no finished runs in {blocks_root}; block analysis and figure skipped")
 
     # Figures and tables (read the CSVs above)
     run("scripts.plot_main", *main_args)
     run("scripts.plot_headline", *main_args)
     run("scripts.plot_diagnostics", *main_args)
-    run("scripts.plot_blocks", *both_args)
+    if has_blocks:
+        run("scripts.plot_blocks", *both_args)
     run("scripts.plot_recovery", *main_args)
-    run("scripts.plot_algorithms", "--pqn-root", a.main_root)
-    run("scripts.make_table", "--root", a.main_root, "--blocks-root", a.blocks_root,
+    run("scripts.plot_algorithms", f"--{a.algo}-root", main_root)
+    run("scripts.make_table", "--algo", a.algo, "--root", main_root, "--blocks-root", blocks_root,
         "--out", os.path.join(a.paper, "tables"))
 
-    # Copy the paper's figures (PDF for LaTeX, PNG for slides and the poster)
+    # Copy the paper's figures (PDF for LaTeX, PNG for slides and the poster). Each
+    # algorithm's figures get its suffix (none for PQN), so runs never overwrite each
+    # other; the cross-algorithm figure is shared.
     out = os.path.join(a.paper, "figures")
     os.makedirs(out, exist_ok=True)
-    figures = [(a.main_root, "fig_headline"), (a.main_root, "fig_probe"),
-               (a.main_root, "fig_diagnostics"), (a.main_root, "fig_recovery"),
-               (a.blocks_root, "fig_blocks"), ("results", "fig_algorithms")]
-    for root, name in figures:
+    figures = [(main_root, "fig_headline"), (main_root, "fig_probe"),
+               (main_root, "fig_diagnostics"), (main_root, "fig_recovery")]
+    if has_blocks:
+        figures.append((blocks_root, "fig_blocks"))
+    copies = [(root, name, name + suffix(a.algo)) for root, name in figures]
+    copies.append(("results", "fig_algorithms", "fig_algorithms"))
+    for root, name, dest in copies:
         for ext in ["pdf", "png"]:
-            shutil.copy2(os.path.join(root, f"{name}.{ext}"), os.path.join(out, f"{name}.{ext}"))
-    print(f"\n=== figures copied to {out}/: {', '.join(n for _, n in figures)}")
+            shutil.copy2(os.path.join(root, f"{name}.{ext}"), os.path.join(out, f"{dest}.{ext}"))
+    print(f"\n=== figures copied to {out}/: {', '.join(d for _, _, d in copies)}")
     print(f"=== all done in {(time.time() - start) / 60:.1f} min")
 
 

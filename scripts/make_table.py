@@ -14,7 +14,7 @@ ratios; p-values are bootstrap p-values, Holm-corrected for the primary outcome 
 
 Run from the repo root, after analyze_main, analyze_recovery, analyze_diagnostics,
 and analyze_blocks:
-    python -m scripts.make_table
+    python -m scripts.make_table --algo sac   # results/sac_main -> table_main_sac.tex, ...
 
 Writes paper/tables/table_main.tex, table_diagnostics.tex (full width) and
 table_blocks.tex (one column), plus a .png of each for slides, the poster, or a
@@ -35,6 +35,8 @@ from PIL import Image, ImageOps
 CONDS = ["standard", "augment", "equivariant"]
 CONTRASTS = ["delta_arch", "delta_aug"]
 HEADER = ["Standard", "Augment", "Equivariant", "Equiv.\\,$-$\\,Std.", "Equiv.\\,$-$\\,Aug."]
+# Algorithm name as it appears in captions
+ALGO_NAMES = {"pqn": "PQN", "sac": "Discrete SAC", "ppo": "PPO"}
 
 
 def num(x: float, d: int = 2) -> str:
@@ -97,8 +99,20 @@ def table(rows: list[list[str]], header: list[str], first: str, caption: str, la
     lines += ["\\bottomrule", "\\end{tabular}", f"\\end{{{env}}}"]
     return "\n".join(lines) + "\n"
 
+def suffix(algo: str) -> str:
+    """
+    File-name and label suffix for an algorithm: none for PQN, so its tables keep
+    the names main.tex already uses; "_sac" or "_ppo" otherwise.
 
-def main_table(root: str) -> str:
+    Args:
+        algo (str): a key of ALGO_NAMES.
+
+    Returns:
+        str
+    """
+    return "" if algo == "pqn" else f"_{algo}"
+
+def main_table(root: str, algo: str = "pqn") -> str:
     """Primary and secondary outcomes of the main grid."""
     s = pd.read_csv(os.path.join(root, "summary.csv")).set_index(["outcome", "estimate"])
     r = pd.read_csv(os.path.join(root, "recovery_summary.csv")).set_index(["outcome", "estimate"])
@@ -120,15 +134,15 @@ def main_table(root: str) -> str:
         rows.append([label] + [steps(r.loc[(name, c)]) for c in CONDS]
                     + [ratio(r.loc[(name, c)]) for c in CONTRASTS])
 
-    caption = ("Main PQN results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds "
+    caption = (f"Main {ALGO_NAMES[algo]} results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds "
                "[95\\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus "
                "that of fresh networks (0 = no plasticity loss; lower is better). Steps: typical steps "
                "to reach a return of 475 (lower is better); contrasts are ratios. "
                "$^\\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts.")
-    return table(rows, HEADER, "Outcome", caption, "tab:main")
+    return table(rows, HEADER, "Outcome", caption, "tab:main" + suffix(algo))
 
 
-def diagnostics_table(root: str) -> str:
+def diagnostics_table(root: str, algo: str = "pqn") -> str:
     """Diagnostics at the end of task 19, continual and fresh networks."""
     d = pd.read_csv(os.path.join(root, "diagnostics_summary.csv")).set_index(["diagnostic", "runs", "estimate"])
 
@@ -143,13 +157,13 @@ def diagnostics_table(root: str) -> str:
                     + [interval(*d.loc[(k, "network", c), ["iqm", "ci_low", "ci_high"]], d=dec) for c in CONDS]
                     + ["", ""])
 
-    caption = ("Diagnostics at the end of task 19 (exploratory; no multiplicity correction). IQM over 10 "
+    caption = (f"{ALGO_NAMES[algo]} diagnostics at the end of task 19 (exploratory; no multiplicity correction). IQM over 10 "
                "seeds [95\\% bootstrap CI]. srank and dormant fraction swing strongly from task to task "
                "(Appendix figure), so their task-19 contrasts are fragile.")
-    return table(rows, HEADER, "Diagnostic", caption, "tab:diagnostics")
+    return table(rows, HEADER, "Diagnostic", caption, "tab:diagnostics" + suffix(algo))
 
 
-def blocks_table(blocks_root: str) -> str:
+def blocks_table(blocks_root: str, algo: str = "pqn") -> str:
     """Every block arm and the five block contrasts."""
     b = pd.read_csv(os.path.join(blocks_root, "blocks_summary.csv")).set_index("estimate")
 
@@ -170,10 +184,10 @@ def blocks_table(blocks_root: str) -> str:
     rows += [[label, "", interval(*b.loc[c, ["iqm", "ci_low", "ci_high"]], extra=pval(b.loc[c, "p"]))]
              for c, label in contrasts]
 
-    caption = ("Extra PQN blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe "
+    caption = (f"Extra {ALGO_NAMES[algo]} blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe "
                "plasticity loss over tasks 10--19, IQM [95\\% bootstrap CI]. LayerNorm-off arms are "
                "measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91.")
-    return table(rows, ["Seeds", "Probe plasticity loss"], "Arm or contrast", caption, "tab:blocks", wide=False)
+    return table(rows, ["Seeds", "Probe plasticity loss"], "Arm or contrast", caption, "tab:blocks" + suffix(algo), wide=False)
 
 def render_png(tex: str, wide: bool, png_path: str, dpi: int = 300) -> None:
     """
@@ -217,20 +231,29 @@ def render_png(tex: str, wide: bool, png_path: str, dpi: int = 300) -> None:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--root", default="results/pqn_main")
-    p.add_argument("--blocks-root", default="results/pqn_blocks")
+    p.add_argument("--algo", default="pqn", choices=list(ALGO_NAMES))
+    p.add_argument("--root", default=None, help="default results/<algo>_main")
+    p.add_argument("--blocks-root", default=None, help="default results/<algo>_blocks")
     p.add_argument("--out", default="paper/tables")
     a = p.parse_args()
+    root = a.root or f"results/{a.algo}_main"
+    blocks_root = a.blocks_root or f"results/{a.algo}_blocks"
 
     os.makedirs(a.out, exist_ok=True)
     can_render = all(shutil.which(tool) for tool in ["pdflatex", "pdftoppm"])
     if not can_render:
         print("warning: pdflatex or pdftoppm not found; writing .tex only, no PNGs")
 
-    # (file name, LaTeX source, full width?)
-    for name, tex, wide in [("table_main", main_table(a.root), True),
-                            ("table_diagnostics", diagnostics_table(a.root), True),
-                            ("table_blocks", blocks_table(a.blocks_root), False)]:
+    # (file name, LaTeX source, full width?); the blocks table only once its analysis exists
+    tables = [("table_main", main_table(root, a.algo), True),
+              ("table_diagnostics", diagnostics_table(root, a.algo), True)]
+    if os.path.exists(os.path.join(blocks_root, "blocks_summary.csv")):
+        tables.append(("table_blocks", blocks_table(blocks_root, a.algo), False))
+    else:
+        print(f"no {blocks_root}/blocks_summary.csv yet; blocks table skipped")
+
+    for name, tex, wide in tables:
+        name += suffix(a.algo)
         with open(os.path.join(a.out, f"{name}.tex"), "w") as f:
             f.write(tex)
         print(f"table: {os.path.join(a.out, name + '.tex')}")
