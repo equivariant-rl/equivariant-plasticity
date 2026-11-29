@@ -69,3 +69,19 @@ the contrasts equivariant - standard and equivariant - augment. Neither
 is normalized by the reference: the probe and the gap already measure plasticity 
 relative to a fresh network, so these two report raw recovery and raw 
 learning speed side by side.
+
+## Width sweep (11/28/26, written before any sweep run was launched)
+
+Exploratory block: does the PQN result depend on network width? Hidden width
+32, 128, and 256 (64 is the main grid; 91 is the matched-compute block), for
+the standard and equivariant networks, continual and reinit per task, seeds 0-4
+(60 runs). Same config, tasks, probe, and analysis window as the main grid; the
+probe target network stays pinned at hidden 64.
+
+Outcome: the primary probe outcome (tasks 10-19) per arm, each width measured
+against fresh networks of the same width and kind. Contrasts: equivariant -
+standard at each width, with 95% bootstrap CIs. Exploratory: 5 seeds, no
+multiplicity correction, and decided after the main results were known, so it
+can qualify the main result but not replace it.
+
+Commands: experiments/commands/pqn_sweep.txt. Results: results/pqn_blocks/width_<h>/.

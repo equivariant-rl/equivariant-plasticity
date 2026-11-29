@@ -1,0 +1,60 @@
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=standard hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=standard hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=equivariant hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=equivariant hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=standard hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=standard hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=equivariant hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=equivariant hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=standard hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=standard hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=equivariant hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 0 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=equivariant hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=standard hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=standard hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=equivariant hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=equivariant hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=standard hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=standard hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=equivariant hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=equivariant hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=standard hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=standard hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=equivariant hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 1 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=equivariant hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=standard hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=standard hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=equivariant hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=equivariant hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=standard hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=standard hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=equivariant hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=equivariant hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=standard hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=standard hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=equivariant hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 2 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=equivariant hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=standard hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=standard hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=equivariant hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=equivariant hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=standard hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=standard hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=equivariant hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=equivariant hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=standard hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=standard hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=equivariant hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 3 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=equivariant hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=standard hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=standard hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_32/continual network=equivariant hidden=32
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_32/reinit network=equivariant hidden=32 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=standard hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=standard hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_128/continual network=equivariant hidden=128
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_128/reinit network=equivariant hidden=128 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=standard hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=standard hidden=256 reinit_per_task=network
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_256/continual network=equivariant hidden=256
+python run.py --config experiments/configs/pqn_main.yaml --seed 4 --set out_dir=$EQP_OUT/pqn_blocks/width_256/reinit network=equivariant hidden=256 reinit_per_task=network
