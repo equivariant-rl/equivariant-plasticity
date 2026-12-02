@@ -8,7 +8,7 @@ Steps (each is the same command you would type by hand, run as its own process):
     3. analyze_diagnostics   diagnostics at task 19       -> diagnostics_summary.csv
     4. check_equivariance    trained-network equivariance -> equivariance.csv (prints PASS/FAIL)
     5. analyze_blocks        ablation contrasts           -> blocks_summary.csv
-    6. plot_main, plot_headline, plot_diagnostics, plot_blocks  -> fig_*.pdf/.png
+    6. plot_main, plot_headline, plot_diagnostics, plot_blocks, plot_width -> fig_*.pdf/.png
     7. make_table            LaTeX + PNG tables           -> paper/tables/
 
 The trainability probe is the slow step (hours for all 105 runs), so it is skipped
@@ -90,6 +90,7 @@ def main():
     main_root = a.main_root or f"results/{a.algo}_main"
     blocks_root = a.blocks_root or f"results/{a.algo}_blocks"
     has_blocks = os.path.isdir(blocks_root) and len(find_runs(blocks_root)[0]) > 0
+    has_width = has_blocks and os.path.isdir(os.path.join(blocks_root, "width_32"))
 
     main_args = ["--root", main_root]
     both_args = ["--main-root", main_root, "--blocks-root", blocks_root]
@@ -114,6 +115,8 @@ def main():
     run("scripts.plot_diagnostics", *main_args)
     if has_blocks:
         run("scripts.plot_blocks", *both_args)
+    if has_width:
+        run("scripts.plot_width", "--blocks-root", blocks_root)
     run("scripts.plot_recovery", *main_args)
     run("scripts.plot_algorithms", f"--{a.algo}-root", main_root)
     run("scripts.make_table", "--algo", a.algo, "--root", main_root, "--blocks-root", blocks_root,
@@ -128,6 +131,8 @@ def main():
                (main_root, "fig_diagnostics"), (main_root, "fig_recovery")]
     if has_blocks:
         figures.append((blocks_root, "fig_blocks"))
+    if has_width:
+        figures.append((blocks_root, "fig_width"))
     copies = [(root, name, name + suffix(a.algo)) for root, name in figures]
     copies.append(("results", "fig_algorithms", "fig_algorithms"))
     for root, name, dest in copies:

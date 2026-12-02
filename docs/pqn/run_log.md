@@ -11,7 +11,7 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
 - Software: Python 3.12, torch 2.14.1, gymnasium 1.4.0, numpy 2.5.5 (`environment.yml`)
 - Launch script: `experiments/run_grid.sh` (one Slurm array task per run)
 - Every run records its commit, dirty flag, host, and Slurm job in `provenance.yaml`;
-  all 105 runs below are clean (`git_dirty: false`)
+  all 165 runs below are clean (`git_dirty: false`)
 
 ## Main grid (`results/pqn_main/`)
 
@@ -38,6 +38,20 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
 | Wall time per run | median 23 min, max 37 min, on 21 compute nodes |
 | Status | 45/45 finished, none missing, none rerun |
 
+## Width sweep (`results/pqn_blocks/width_<h>/`)
+
+| | |
+|---|---|
+| Commit / tag | `f632a0a` (`sweep-pqn-v1`) |
+| Plan | `analysis_plan.md`, Width sweep section, committed in the same commit before launch |
+| Commands | `experiments/commands/pqn_sweep.txt` |
+| Runs | 60 = hidden 32, 128, 256 × standard and equivariant × continual and reinit × seeds 0–4 |
+| Slurm job | 12227092 (`--time 3:00:00`) |
+| Started / finished | Sat 11/28 23:56 – Sun 11/29 01:11 |
+| Wall time per run | median 28 min, max 67 min (equivariant, hidden 256), on 21 compute nodes |
+| Status | 60/60 finished, none missing, none rerun |
+| Copied to laptop | rsync Sun 11/29; 60/60 finished, clean and at `f632a0a` checked after the copy |
+
 ## Trainability probe (laptop)
 
 - Code: `scripts/trainability_probe.py`, first at `765c642` (`probe-v1`); target network
@@ -46,6 +60,7 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
 - Main grid: probed on the laptop Fri 11/27 (restarted once under `caffeinate` after an
   interruption at 25/60; all 60 probed)
 - Blocks: probed on the laptop Fri 11/27 after `7990e99` (45/45)
+- Width sweep: probed on the laptop Sun 11/29 (60/60), same code as the blocks
 
 ## Analysis
 
@@ -53,6 +68,9 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
   `python -m scripts.make_figures` (`f2e5ba1`; recovery figure added in `1d19d98`),
   in about 10 minutes from the logs
 - A full rerun on Sat 11/28 reproduced every table byte-for-byte (fixed bootstrap seed)
+- Width sweep: 6 arms and 3 contrasts appended to `analyze_blocks` (`0092ab3`); the
+  existing rows of `blocks_summary.csv` were checked unchanged (diff), and
+  `scripts/plot_width.py` draws `fig_width`
 
 ## Known nondeterminism
 
@@ -65,5 +83,5 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
 
 - Acrobot: nominal check failed its pre-set rule (see `pilot_log.md`); dropped and stated
   as a limitation
-- P2 extras (shrink-and-perturb, network-size sweep, task-switch frequency,
-  symmetry-breaking test): not run; listed as future work
+- P2 extras (shrink-and-perturb, task-switch frequency, symmetry-breaking test): not run;
+  listed as future work
