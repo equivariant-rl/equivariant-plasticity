@@ -1,25 +1,31 @@
 """
-LaTeX results tables, generated from the analysis CSVs (no numbers typed by hand).
+LaTeX tables for the paper, generated from the analysis CSVs and the runs' saved
+configs.
 
-    table_main.tex         probe (primary), plasticity gap, recovery after flips,
-                           and fresh-network learning speed: per condition and
-                           both contrasts (equivariant - standard, equivariant - augment)
-    table_diagnostics.tex  srank, dormant fraction, weight norm at task 19, continual
-                           and fresh networks, with contrasts on continual runs
-    table_blocks.tex       every block arm and the five block contrasts
+    table_main.tex             probe (primary), plasticity gap, recovery after flips,
+                               and fresh-network learning speed: per condition and
+                               both contrasts (equivariant - standard, equivariant - augment)
+    table_diagnostics.tex      srank, dormant fraction, weight norm at task 19, continual
+                               and fresh networks, with contrasts on continual runs
+    table_hyperparameters.tex  the main grid's settings, read from every run's config.yaml
+                               and the agent it builds (Appendix A)
+    table_blocks.tex           every block arm and the block contrasts, with the width
+                               contrasts when the sweep exists
 
 Every cell is IQM over seeds [95% stratified bootstrap CI]. Recovery and learning
 speed are shown as typical steps (exp of the mean log steps) and their contrasts as
 ratios; p-values are bootstrap p-values, Holm-corrected for the primary outcome only.
+The hyperparameter table has no statistics: it is the settings every run shared.
 
 Run from the repo root, after analyze_main, analyze_recovery, analyze_diagnostics,
 and analyze_blocks:
+    python -m scripts.make_table              # PQN: results/pqn_main -> table_main.tex, ...
     python -m scripts.make_table --algo sac   # results/sac_main -> table_main_sac.tex, ...
 
-Writes paper/tables/table_main.tex, table_diagnostics.tex (full width) and
-table_blocks.tex (one column), plus a .png of each for slides, the poster, or a
-quick look. Needs \\usepackage{booktabs} in the paper; the PNGs need pdflatex
-and pdftoppm on the PATH (skipped with a warning if either is missing).
+Writes paper/tables/table_main.tex, table_diagnostics.tex (full width),
+table_hyperparameters.tex and table_blocks.tex (one column), plus a .png of each.
+Needs \\usepackage{booktabs} in the paper; the PNGs need pdflatex and pdftoppm
+on the PATH (skipped with a warning if either is missing).
 """
 
 import argparse
@@ -27,10 +33,16 @@ import os
 import shutil
 import subprocess
 import tempfile
+from dataclasses import asdict
 
 import numpy as np
 import pandas as pd
 from PIL import Image, ImageOps
+
+from src.algorithms import make_algorithm
+from src.analysis.load import find_runs
+from src.config import load_config
+from src.envs.symmetry import SYMMETRIES
 
 CONDS = ["standard", "augment", "equivariant"]
 CONTRASTS = ["delta_arch", "delta_aug"]
@@ -194,6 +206,73 @@ def blocks_table(blocks_root: str, algo: str = "pqn") -> str:
                "Width $h$: hidden size $h$, each network measured against fresh networks of the same width and kind.")
     return table(rows, ["Seeds", "Probe plasticity loss"], "Arm or contrast", caption, "tab:blocks" + suffix(algo), wide=False)
 
+def pqn_rows(agent, cfg) -> list[list[str]]:
+    """PQN's own hyperparameters, read from the agent so defaults are included."""
+    return [["Optimizer", type(agent.opt).__name__],
+            ["Learning rate (constant)", f"{agent.lr:g}"],
+            ["Discount $\\gamma$", f"{agent.gamma:g}"],
+            ["$\\lambda$ of the $\\lambda$-returns", f"{agent.lam:g}"],
+            ["Parallel environments", f"{cfg.num_envs}"],
+            ["Rollout length per environment", f"{agent.rollout_len}"],
+            ["Epochs per rollout", f"{agent.epochs}"],
+            ["Minibatches per epoch",
+             f"{agent.minibatches} $\\times$ {cfg.num_envs * agent.rollout_len // agent.minibatches} transitions"],
+            ["$\\epsilon$-greedy", f"${agent.eps_start:g} \\to {agent.eps_end:g}$ in {agent.eps_decay_steps // 1000}k steps"],
+            ["Gradient-norm clip", f"{agent.max_grad_norm:g}"]]
+
+
+# Each algorithm's own rows; SAC and PPO add an entry here
+HPARAM_ROWS = {"pqn": pqn_rows}
+# Config fields the main grid varies on purpose; every other field must match across runs
+VARIED = {"name", "out_dir", "network", "augment", "seed", "reinit_per_task"}
+
+
+def hyperparameters_table(root: str, algo: str = "pqn") -> str:
+    """
+    The main grid's hyperparameters, read from what ran: every run's saved config.yaml
+    and the agent that config builds, so defaults the YAML leaves out (epsilon start,
+    gradient clip, optimizer) appear too. Stops if the runs differ in any setting
+    other than the ones the grid varies, since one table could not describe them all.
+
+    Args:
+        root (str): folder of the main grid's runs.
+        algo (str): a key of HPARAM_ROWS.
+
+    Returns:
+        str: the LaTeX source.
+    """
+    cfgs = [load_config(os.path.join(r, "config.yaml")) for r in find_runs(root)[0]]
+    shared = [{k: v for k, v in asdict(c).items() if k not in VARIED} for c in cfgs]
+    if any(s != shared[0] for s in shared):
+        raise ValueError(f"runs under {root} differ in a shared setting; one table cannot describe them all")
+    cfg = cfgs[0]
+    agent = make_algorithm(cfg, SYMMETRIES[cfg.env_id], cfg.seed)
+    seeds = sorted({c.seed for c in cfgs})
+    yes = lambda b: "yes" if b else "no"
+
+    rows = HPARAM_ROWS[algo](agent, cfg)
+    rows += [[None],
+             ["Hidden layers $\\times$ width", f"{cfg.n_layers} $\\times$ {cfg.hidden}"],
+             ["LayerNorm", yes(cfg.layer_norm)],
+             ["Activation", {"relu": "ReLU"}.get(cfg.activation, cfg.activation)],
+             [None],
+             ["Tasks", f"{cfg.n_tasks}"],
+             ["Steps per task (all environments)", f"{cfg.steps_per_task:,}"],
+             ["Action-swap probability per task", f"{cfg.swap_prob:g}"],
+             ["Reward shaping varied per task", yes(cfg.change_reward)],
+             ["Task-sequence seed", f"{cfg.task_seed}"],
+             [None],
+             ["Diagnostics and eval every", f"{cfg.diag_every:,} steps"],
+             ["Greedy eval episodes", f"{cfg.eval_episodes}"],
+             ["Diagnostic reference states", f"{cfg.diag_states} + mirror images"],
+             ["Seeds", f"{seeds[0]}--{seeds[-1]}" if seeds == list(range(seeds[0], seeds[-1] + 1))
+                       else ", ".join(map(str, seeds))]]
+
+    caption = (f"{ALGO_NAMES[algo]} hyperparameters, shared by every condition and seed of the main grid "
+               f"({len(cfgs)} runs). Read from the runs' saved configurations and the agent they build, "
+               "so defaults the configuration file leaves out are included.")
+    return table(rows, ["Value"], "Setting", caption, "tab:hyperparameters" + suffix(algo), wide=False)
+
 def render_png(tex: str, wide: bool, png_path: str, dpi: int = 300) -> None:
     """
     Renders one table to a tightly cropped PNG: compiles it alone on a page as
@@ -252,6 +331,10 @@ def main():
     # (file name, LaTeX source, full width?); the blocks table only once its analysis exists
     tables = [("table_main", main_table(root, a.algo), True),
               ("table_diagnostics", diagnostics_table(root, a.algo), True)]
+
+    if a.algo in HPARAM_ROWS:
+        tables.append(("table_hyperparameters", hyperparameters_table(root, a.algo), False))
+
     if os.path.exists(os.path.join(blocks_root, "blocks_summary.csv")):
         tables.append(("table_blocks", blocks_table(blocks_root, a.algo), False))
     else:

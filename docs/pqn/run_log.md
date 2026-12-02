@@ -64,7 +64,7 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
 
 ## Analysis
 
-- Everything (5 analyses, 7 figures, 3 tables) regenerates with
+- Everything (5 analyses, 7 figures, 4 tables) regenerates with
   `python -m scripts.make_figures` (`f2e5ba1`; recovery figure added in `1d19d98`,
   cross-algorithm figure in `cf8aefb`, width figure in `3f9d6e3`), in 15–30 minutes
   from the logs
