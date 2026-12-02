@@ -39,6 +39,10 @@
 \newcommand{\teammate}[1]{\textbf{[#1]}}
 \newcommand{\placeholderfig}[2]{\fbox{\parbox[c][#1][c]{0.95\linewidth}{\centering\small #2}}}
 
+% A generated table if it exists yet, else a labelled placeholder box
+\newcommand{\algtable}[2]{\IfFileExists{tables/#1.tex}{\input{tables/#1}}%
+    {\begin{table}[t]\centering\placeholderfig{0.8in}{#2 \teammate{TODO}}\end{table}}}
+
 \title{Does Equivariance Protect Against Plasticity Loss\\in Continual Reinforcement Learning?}
 
 \author{
@@ -325,6 +329,7 @@ TODO
     \caption{\teammate{TODO: SAC results.}}
     \label{fig:sac}
 \end{figure*}
+\algtable{table_main_sac}{Discrete SAC: main results (make\_table --algo sac)}
 
 \subsection{PPO results}
 \label{sec:ppo-results}
@@ -337,6 +342,7 @@ TODO
     \caption{\teammate{TODO: PPO results.}}
     \label{fig:ppo}
 \end{figure*}
+\algtable{table_main_ppo}{PPO: main results (make\_table --algo ppo)}
 
 \subsection{Across algorithms}
 \label{sec:across}
@@ -432,8 +438,10 @@ TODO
 \label{app:hparams}
 % PQN hyperparameters: generated from the runs' saved configs (table); task parameters;
 \input{tables/table_hyperparameters}
+\algtable{table_hyperparameters_sac}{Discrete SAC hyperparameters}
+\algtable{table_hyperparameters_ppo}{PPO hyperparameters}
 % TODO: seeding scheme (reinit seed = seed + 1000 * task); deliberate differences from
-% purejaxql. [SAC / PPO hyperparameter tables.]
+% purejaxql.
 
 \section{Additional results}
 \label{app:results}
@@ -448,6 +456,8 @@ TODO
 \end{figure*}
 
 \input{tables/table_diagnostics}
+\algtable{table_diagnostics_sac}{Discrete SAC diagnostics at task 19}
+\algtable{table_diagnostics_ppo}{PPO diagnostics at task 19}
 \input{tables/table_blocks}
 
 % [SAC / PPO appendix figures and tables.]
