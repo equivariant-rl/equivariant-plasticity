@@ -84,9 +84,11 @@ Each run writes its logs, checkpoints, and `provenance.yaml` (git commit, dirty 
 host, Slurm job) to its own folder under `results/`. Runs started from a working tree
 with uncommitted or untracked files are marked dirty and excluded from the analysis.
 
-## Reproducing the paper
+## Reproducing our study
 
-With the run folders in `results/pqn_main/` and `results/pqn_blocks/`:
+With the run folders in `results/pqn_main/` and `results/pqn_blocks/` (download
+`pqn-raw-logs-v1.0-paper.tar.gz` from the `v1.0-paper` release and unpack it at the
+repo root with `tar -xzf`):
 
 ```bash
 python -m scripts.make_figures --probe   # probe every run, then all analyses, figures, tables

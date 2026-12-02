@@ -88,3 +88,11 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
   as a limitation
 - P2 extras (shrink-and-perturb, task-switch frequency, symmetry-breaking test): not run;
   listed as future work
+
+## Archive
+
+- Raw logs for all 165 runs plus pilots and smoke runs: `pqn-raw-logs-v1.0-paper.tar.gz`
+  (221 MB), attached to the GitHub release `v1.0-paper` (private repo)
+- SHA-256 `d7e7df4b983e6390c9a5c97ff3cdc6976e0e891fca9bc71fd86875c7e8b28ac9`
+- Unpack at the repo root with `tar -xzf`; `python -m scripts.make_figures` then
+  regenerates every figure and table
