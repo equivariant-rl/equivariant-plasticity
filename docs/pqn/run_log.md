@@ -64,10 +64,13 @@ from memory. Pilots and levers are in `pilot_log.md`; the pre-set analysis is in
 
 ## Analysis
 
-- Everything (5 analyses, 5 figures, 3 tables) regenerates with
-  `python -m scripts.make_figures` (`f2e5ba1`; recovery figure added in `1d19d98`),
-  in about 10 minutes from the logs
-- A full rerun on Sat 11/28 reproduced every table byte-for-byte (fixed bootstrap seed)
+- Everything (5 analyses, 7 figures, 3 tables) regenerates with
+  `python -m scripts.make_figures` (`f2e5ba1`; recovery figure added in `1d19d98`,
+  cross-algorithm figure in `cf8aefb`, width figure in `3f9d6e3`), in 15–30 minutes
+  from the logs
+- A full rerun on Sat 11/28 reproduced every table byte-for-byte (fixed bootstrap seed).
+  The freeze rerun on Tue 12/1 reproduced every existing figure and table byte-for-byte;
+  the only new outputs were `fig_width` and the width rows of `table_blocks`
 - Width sweep: 6 arms and 3 contrasts appended to `analyze_blocks` (`0092ab3`); the
   existing rows of `blocks_summary.csv` were checked unchanged (diff), and
   `scripts/plot_width.py` draws `fig_width`

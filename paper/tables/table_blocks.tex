@@ -2,7 +2,7 @@
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Extra PQN blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe plasticity loss over tasks 10--19, IQM [95\% bootstrap CI]. LayerNorm-off arms are measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91.}
+\caption{Extra PQN blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe plasticity loss over tasks 10--19, IQM [95\% bootstrap CI]. LayerNorm-off arms are measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91. Width $h$: hidden size $h$, each network measured against fresh networks of the same width and kind.}
 \label{tab:blocks}
 \begin{tabular}{lcc}
 \toprule
@@ -22,6 +22,9 @@ Equiv.\ + ReDo $-$ equiv. &  & \begin{tabular}[t]{@{}c@{}}$-0.92$ ($p<0.001$) \\
 Equiv.\ $-$ matched compute &  & \begin{tabular}[t]{@{}c@{}}$-0.08$ ($p=0.45$) \\ {\footnotesize [$-0.33$, $0.14$]}\end{tabular} \\ \addlinespace
 Agent $-$ network reference &  & \begin{tabular}[t]{@{}c@{}}$0.05$ ($p=0.61$) \\ {\footnotesize [$-0.13$, $0.22$]}\end{tabular} \\ \addlinespace
 No LayerNorm: equiv.\ $-$ std. &  & \begin{tabular}[t]{@{}c@{}}$-0.46$ ($p=0.09$) \\ {\footnotesize [$-1.14$, $0.07$]}\end{tabular} \\ \addlinespace
+Width 32: equiv.\ $-$ std. &  & \begin{tabular}[t]{@{}c@{}}$0.09$ ($p=0.24$) \\ {\footnotesize [$-0.07$, $0.29$]}\end{tabular} \\ \addlinespace
+Width 128: equiv.\ $-$ std. &  & \begin{tabular}[t]{@{}c@{}}$-0.14$ ($p=0.31$) \\ {\footnotesize [$-0.37$, $0.17$]}\end{tabular} \\ \addlinespace
+Width 256: equiv.\ $-$ std. &  & \begin{tabular}[t]{@{}c@{}}$-0.02$ ($p=0.85$) \\ {\footnotesize [$-0.28$, $0.23$]}\end{tabular} \\ \addlinespace
 \bottomrule
 \end{tabular}
 \end{table}

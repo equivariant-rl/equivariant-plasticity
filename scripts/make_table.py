@@ -164,7 +164,7 @@ def diagnostics_table(root: str, algo: str = "pqn") -> str:
 
 
 def blocks_table(blocks_root: str, algo: str = "pqn") -> str:
-    """Every block arm and the five block contrasts."""
+    """Every block arm and the block contrasts, with the width contrasts when the sweep exists."""
     b = pd.read_csv(os.path.join(blocks_root, "blocks_summary.csv")).set_index("estimate")
 
     arms = [("standard", "Standard"), ("equivariant", "Equivariant"),
@@ -178,6 +178,10 @@ def blocks_table(blocks_root: str, algo: str = "pqn") -> str:
                  ("agent ref - network ref (standard)", "Agent $-$ network reference"),
                  ("ln_off: equivariant - standard", "No LayerNorm: equiv.\\ $-$ std.")]
 
+    # Width sweep contrasts: only when the sweep was run (PQN), so other algorithms' blocks still work
+    widths = [(f"width {h}: equivariant - standard", f"Width {h}: equiv.\\ $-$ std.") for h in (32, 128, 256)]
+    contrasts += [c for c in widths if c[0] in b.index]
+
     rows = [[label, f"{int(b.loc[a, 'n_continual'])}", interval(*b.loc[a, ["iqm", "ci_low", "ci_high"]])]
             for a, label in arms]
     rows.append([None])
@@ -186,7 +190,8 @@ def blocks_table(blocks_root: str, algo: str = "pqn") -> str:
 
     caption = (f"Extra {ALGO_NAMES[algo]} blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe "
                "plasticity loss over tasks 10--19, IQM [95\\% bootstrap CI]. LayerNorm-off arms are "
-               "measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91.")
+               "measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91. "
+               "Width $h$: hidden size $h$, each network measured against fresh networks of the same width and kind.")
     return table(rows, ["Seeds", "Probe plasticity loss"], "Arm or contrast", caption, "tab:blocks" + suffix(algo), wide=False)
 
 def render_png(tex: str, wide: bool, png_path: str, dpi: int = 300) -> None:
