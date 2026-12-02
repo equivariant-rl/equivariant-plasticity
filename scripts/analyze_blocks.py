@@ -5,6 +5,9 @@ Each arm pairs a set of continual runs with a reinitialized reference
 and gives the primary probe outcome per continual seed (analyze_main.probe_outcome, 
 tasks 10-19).
 
+The width sweep (width_32, width_128, width_256 under the blocks root) adds one
+arm per width and network kind, and an equivariant - standard contrast per width.
+
 Contrasts are IQM differences between arms with 95% bootstrap CIs. 
 The blocks are exploratory: no multiplicity correction. 
 
@@ -37,6 +40,12 @@ ARMS = {
     "ln_off_equivariant": (("ln_off", "equivariant", "none"), ("ln_off", "equivariant", "network")),
     "matched_compute": (("matched_compute", "standard", "none"), ("matched_compute", "standard", "network")),
     "standard_agent_ref": (("main", "standard", "none"), ("reinit_agent", "standard", "agent")),
+    "width32_standard": (("width_32", "standard", "none"), ("width_32", "standard", "network")),
+    "width32_equivariant": (("width_32", "equivariant", "none"), ("width_32", "equivariant", "network")),
+    "width128_standard": (("width_128", "standard", "none"), ("width_128", "standard", "network")),
+    "width128_equivariant": (("width_128", "equivariant", "none"), ("width_128", "equivariant", "network")),
+    "width256_standard": (("width_256", "standard", "none"), ("width_256", "standard", "network")),
+    "width256_equivariant": (("width_256", "equivariant", "none"), ("width_256", "equivariant", "network")),
 }
 
 # The contrasts: (name, arm x, arm y), each reported as x - y
@@ -46,6 +55,9 @@ CONTRASTS = [
     ("ln_off: equivariant - standard", "ln_off_equivariant", "ln_off_standard"),
     ("equivariant - matched_compute", "equivariant", "matched_compute"), 
     ("agent ref - network ref (standard)", "standard_agent_ref", "standard"),
+    ("width 32: equivariant - standard", "width32_equivariant", "width32_standard"),
+    ("width 128: equivariant - standard", "width128_equivariant", "width128_standard"),
+    ("width 256: equivariant - standard", "width256_equivariant", "width256_standard"),
 ]
 
 def load_all(main_root: str, blocks_root: str) -> pd.DataFrame:
