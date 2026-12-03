@@ -55,8 +55,8 @@ TARGET_LAYER_NORM = True
 # targets: a Q-network or policy logits, not a state-value network (one output, and
 # invariant rather than equivariant).
 PROBE_NETWORK = {"pqn": "q",
-                 "ppo": "actor",
-                 "sac_discrete": "critic1"}    # the policy logits, not the critic
+                 "ppo": "actor",            # the policy logits, not the critic
+                 "sac_discrete": "q1"}      # a Q-network, one output per action
 
 def probe_network(cfg) -> str:
     """

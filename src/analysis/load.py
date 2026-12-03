@@ -157,7 +157,7 @@ DIAGNOSTICS = ("srank", "erank", "weight_norm", "dormant/mean")
 # The network whose diagnostics are compared, by algorithm: the same network the trainability
 # probe tests (PROBE_NETWORK in scripts/trainability_probe.py), so diagnostics and probe loss
 # describe one network. Algorithms not listed use "q".
-DIAGNOSTIC_NETWORK = {"pqn": "q", "ppo": "actor"}
+DIAGNOSTIC_NETWORK = {"pqn": "q", "ppo": "actor", "sac_discrete": "q1"}
 
 def load_diagnostics(root: str) -> pd.DataFrame:
     """
