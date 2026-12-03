@@ -8,7 +8,9 @@ Steps (each is the same command you would type by hand, run as its own process):
     3. analyze_diagnostics   diagnostics at task 19       -> diagnostics_summary.csv
     4. check_equivariance    trained-network equivariance -> equivariance.csv (prints PASS/FAIL)
     5. analyze_blocks        ablation contrasts           -> blocks_summary.csv
-    6. plot_main, plot_headline, plot_diagnostics, plot_blocks, plot_width -> fig_*.pdf/.png
+    6. plot_main, plot_headline, plot_diagnostics, plot_blocks, plot_width, plot_recovery,
+       plot_algorithms (probe, return, weight norm), plot_ablations,
+       plot_recovery_algorithms                                    -> fig_*.pdf/.png
     7. make_table            LaTeX + PNG tables           -> paper/tables/
 
 The trainability probe is the slow step (hours for all 105 runs), so it is skipped
@@ -119,6 +121,11 @@ def main():
         run("scripts.plot_width", "--blocks-root", blocks_root)
     run("scripts.plot_recovery", *main_args)
     run("scripts.plot_algorithms", f"--{a.algo}-root", main_root)
+    for metric in ["return", "weight_norm"]:
+        run("scripts.plot_algorithms", f"--{a.algo}-root", main_root, "--metric", metric)
+    if has_blocks:
+        run("scripts.plot_ablations", f"--{a.algo}-blocks", blocks_root)
+    run("scripts.plot_recovery_algorithms", f"--{a.algo}-root", main_root)
     run("scripts.make_table", "--algo", a.algo, "--root", main_root, "--blocks-root", blocks_root,
         "--out", os.path.join(a.paper, "tables"))
 
