@@ -1,45 +1,37 @@
-# SAC Pilot Log
+# Experiment Pilot Log
 
-## Experiment 001 — Initial SAC baseline
+## Pilot 1 — Baseline Discrete SAC
 
-**Status:** Completed  
-**Date:** December 3, 2026  
+**Date:** 2026-12-03  
 **Environment:** CartPole-v1  
-**Algorithm:** Discrete Soft Actor-Critic (`sac_discrete`)  
+**Algorithm:** SACDiscrete (`sac_discrete`)  
+**Network:** Standard, layer normalization enabled  
 **Seed:** 0  
 **Git commit:** `4521f29ebb31f0395b4d9159f79b957107b9a85d`  
-**Git dirty:** false
+**Git working tree:** Clean  
+**Result directory:** `results/CartPole-v1_sac_discrete_standard_ln_swap0.5_s0`
 
-### 1. Objective
+### Configuration
 
-Establish a baseline for discrete SAC on task 0 before conducting hyperparameter tuning or comparing network architectures.
-
-Target evaluation return: approximately 475 or higher.
-
-### 2. Configuration
-
-| Parameter | Value |
+| Setting | Value |
 |---|---:|
-| Network | standard |
-| Layer normalization | true |
-| Tasks | 1 |
-| Global environment steps | 100,000 |
-| Parallel environments | 8 |
-| Diagnostic interval | 10,000 |
-| Evaluation episodes | 5 |
-| Replay buffer size | 100,000 |
+| Training steps | 100,000 |
+| Vector environments | 8 |
+| Replay buffer | 100,000 |
 | Batch size | 256 |
 | Learning starts | 1,000 |
-| Gamma | 0.99 |
-| Tau | 0.005 |
-| Alpha | 0.2 |
+| Discount (`gamma`) | 0.99 |
+| Target update (`tau`) | 0.005 |
+| Entropy coefficient (`alpha`) | 0.2, fixed |
 | Actor learning rate | 0.0003 |
 | Critic learning rate | 0.0003 |
 | Updates per step | 1 |
+| Swap probability | 0.5 |
+| Evaluation episodes | 5 |
 
-### 3. Results
+### Evaluation results
 
-| Global steps | Mean evaluation return |
+| Global steps | Mean return |
 |---:|---:|
 | 0 | 9.2 |
 | 10,000 | 132.8 |
@@ -53,75 +45,226 @@ Target evaluation return: approximately 475 or higher.
 | 90,000 | 136.8 |
 | 100,000 | 144.4 |
 
-**Best observed evaluation return:** 167.6 at 20,000 steps.
+**Best observed mean return:** 167.6 at 20,000 steps  
+**Final mean return:** 144.4 at 100,000 steps  
+**Initial mean return:** 9.2
 
-**Final evaluation return:** 144.4.
+### Diagnostic observations
 
-**Target achieved:** No.
+- The policy learned initially, then performance declined after its 20k-step peak.
+- Final evaluation episodes were tightly grouped between 140 and 148.
+- The entropy coefficient remained fixed at 0.2.
+- Replay buffer reached its configured capacity of 100,000.
+- Actor effective rank increased from approximately 7.54 to 15.02.
+- Critic effective ranks increased more modestly, from approximately 7.3–7.6 to 8.65.
+- Actor mean dormant fraction decreased from approximately 0.258 to 0.078.
+- No evidence of widespread network dormancy.
 
-### 4. Training observations
+### Interpretation
 
-- The agent learned substantially above its initial performance.
-- Performance peaked at 20,000 steps and subsequently declined.
-- Performance remained relatively stable around 135–145 during the latter part of training.
-- Alpha remained fixed at 0.2.
-- Replay buffer reached 100,000 transitions.
-- Critic losses showed occasional spikes, particularly around 54,000 and 94,000 steps.
-- Actor loss became increasingly negative throughout training.
+The baseline SAC implementation learns useful behavior, but does not approach the target return of approximately 475. Performance peaks early and then settles at a substantially lower level.
 
-### 5. Network diagnostics
+The current logs do not include policy entropy or Monte Carlo critic-fit error (`q_mc_rmse`), so these cannot yet be used to explain the plateau.
 
-| Network | Effective rank at start | Effective rank at 100k |
+### Decision
+
+**Pilot status:** Completed; baseline established.
+
+Do not launch a parameter grid yet. First inspect the SAC update implementation and the runner's update cadence. Then select one tuning variable, change only that variable, and run a comparable pilot.
+
+### Next investigation
+
+1. Inspect how `algo.update()` and `algo.observe()` are called.
+2. Confirm how many gradient updates occur per environment step.
+3. Inspect how the actor loss and critic losses are calculated.
+4. Determine whether policy entropy and critic-fit diagnostics can be logged.
+5. Choose one tuning change for Pilot 2.
+
+### Reproducibility
+
+The run's `provenance.yaml` records the clean Git commit and software versions. Preserve the result directory and do not overwrite it.
+
+
+## Pilot 2 — SAC entropy and representation diagnostics
+
+**Date:** December 3, 2026  
+**Run:** `results/CartPole-v1_sac_discrete_standard_ln_swap0.5_s1`  
+**Algorithm:** Discrete SAC (`sac_discrete`)  
+**Seed:** 1  
+**Environment:** CartPole-v1  
+**Training steps:** 100,000  
+**Git commit:** `cc58b4544c75021612ba71d8359f6d7bc4fb6c69`  
+**Git working tree:** Clean (`git_dirty: false`)
+
+### 1. Purpose
+
+Pilot 2 repeated the SAC baseline with policy entropy instrumentation enabled.
+
+The goal was to investigate whether the performance degradation observed in Pilot 1 was associated with policy entropy collapse. The run also collected representation diagnostics to compare the actor and two critics.
+
+No SAC hyperparameters were intentionally changed from Pilot 1. The random seed changed from 0 to 1.
+
+### 2. Configuration
+
+| Parameter | Value |
+|---|---:|
+| Algorithm | `sac_discrete` |
+| Tasks | 1 |
+| Steps per task | 100,000 |
+| Number of environments | 8 |
+| Replay buffer size | 100,000 |
+| Batch size | 256 |
+| Learning starts | 1,000 |
+| Gamma | 0.99 |
+| Tau | 0.005 |
+| Alpha | 0.2 |
+| Actor learning rate | 0.0003 |
+| Critic learning rate | 0.0003 |
+| Updates per step | 1 |
+| Evaluation episodes | 5 |
+| Diagnostic interval | 10,000 |
+| Training log interval | 2,000 |
+| Seed | 1 |
+
+### 3. Evaluation results
+
+| Global step | Mean return |
+|---:|---:|
+| 0 | 9.2 |
+| 10,000 | 422.2 |
+| 20,000 | 184.0 |
+| 30,000 | 205.8 |
+| 40,000 | 197.4 |
+| 50,000 | 174.2 |
+| 60,000 | 186.8 |
+| 70,000 | 159.6 |
+| 80,000 | 252.0 |
+| 90,000 | 229.8 |
+| 100,000 | 172.0 |
+
+**Best observed evaluation:** 422.2 at 10,000 steps.
+
+At 10k, two of the five evaluation episodes reached the 500-step episode cap. However, the performance was not sustained. The final evaluation mean was 172.0.
+
+The run showed rapid initial learning followed by substantial degradation and fluctuation.
+
+### 4. Policy entropy
+
+Entropy was measured as the mean categorical policy entropy over the actor's training minibatch:
+
+`H(pi) = -mean(sum(pi(a|s) * log(pi(a|s))))`
+
+For CartPole's two discrete actions, maximum entropy is approximately 0.693 nats.
+
+Observed entropy values generally remained between approximately 0.38 and 0.49 nats.
+
+| Observation | Entropy |
+|---|---:|
+| 12k | 0.472 |
+| 20k | 0.385 |
+| 40k | 0.412 |
+| 50k | 0.424 |
+| 60k | 0.424 |
+| 80k | 0.467 |
+| 100k | 0.426 |
+
+Alpha remained fixed at 0.2 throughout training.
+
+**Interpretation:** There is no evidence of a sustained collapse toward a deterministic policy. Entropy remained moderate even as evaluation performance deteriorated. Simple entropy collapse is therefore not currently supported as the primary explanation for instability.
+
+The entropy measurement is taken on training minibatches, not on a fixed evaluation-state distribution.
+
+### 5. Critic losses
+
+Critic losses were usually relatively modest, but intermittent spikes occurred:
+
+| Global step | Q1 loss | Q2 loss |
+|---:|---:|---:|
+| 50k | 1.844 | 2.185 |
+| 58k | 1.237 | 1.405 |
+| 72k | 1.055 | 1.074 |
+| 100k | 0.383 | 0.503 |
+
+These spikes suggest intermittent critic prediction instability, but do not establish persistent divergence.
+
+No Monte Carlo Q-value RMSE (`q_mc_rmse`) was collected in this pilot.
+
+### 6. Representation diagnostics
+
+At 100k steps:
+
+| Metric | Actor | Q1 | Q2 |
+|---|---:|---:|---:|
+| Effective rank | 14.85 | 8.20 | 8.80 |
+| Stable rank | 50 | 45 | 44 |
+| Mean dormant fraction | 0.078 | 0.133 | 0.133 |
+| Weight norm | 17.47 | 19.05 | 19.31 |
+
+Between 60k and 100k:
+
+- Actor effective rank increased from 12.55 to 14.85.
+- Q1 effective rank decreased from 8.57 to 8.20.
+- Q2 effective rank decreased from 9.31 to 8.80.
+- Critic weight norms increased.
+- Critic dormant fractions remained around 12–13%.
+
+**Interpretation:** The actor's representation became progressively richer, while critic effective ranks remained lower and declined slightly. Critic weight norms continued increasing.
+
+This is consistent with a possible critic representation limitation, but does not prove critic collapse or identify its cause. Dormant fractions were not extreme.
+
+### 7. Comparison with Pilot 1
+
+| Metric | Pilot 1 (seed 0) | Pilot 2 (seed 1) |
 |---|---:|---:|
-| Actor | 7.54 | 15.02 |
-| Q1 | 7.63 | 8.66 |
-| Q2 | 7.34 | 8.65 |
+| Final return | 144.4 | 172.0 |
+| Best observed return | 167.6 | 422.2 |
+| Final alpha | 0.2 | 0.2 |
+| Entropy instrumentation | No | Yes |
 
-Dormant fraction at 100k:
-- Actor: 7.8%
-- Q1: 13.3%
-- Q2: 9.4%
+Both runs showed substantial performance instability.
 
-The actor's effective rank increased substantially. There is no evidence of widespread network dormancy.
+Because the runs used different random seeds, their differences cannot be attributed to entropy instrumentation. The entropy calculation is detached from the actor loss and does not change the optimization objective.
 
-### 6. Interpretation
+### 8. Conclusions
 
-The initial SAC baseline learns a useful policy but does not reach the target return.
+1. SAC learns useful behavior initially, but performance is not reliably maintained over 100k steps.
+2. Policy entropy does not appear to collapse during training.
+3. Critic losses show occasional spikes, although persistent divergence is not established.
+4. Actor effective rank increases while critic effective ranks remain comparatively low and decline slightly.
+5. Critic weight norms increase throughout the later part of training.
+6. More targeted critic diagnostics and controlled learning-rate experiments are warranted.
 
-The decline after 20,000 steps suggests a potential optimization or learning-stability issue.
+### 9. Proposed Pilot 3
 
-Possible factors to investigate:
-- Fixed entropy coefficient (alpha).
-- Actor and critic update frequency.
-- Critic learning stability.
-- Policy entropy over training.
+**Hypothesis:** More conservative critic updates may improve training stability.
 
-No causal conclusion can be drawn from this single run.
+Change only:
 
-### 7. Next steps
+| Parameter | Pilot 2 | Pilot 3 |
+|---|---:|---:|
+| Critic learning rate | 0.0003 | 0.0001 |
 
-1. Inspect the SAC update implementation.
-2. Establish the actual number of gradient updates per environment step.
-3. Determine whether policy entropy can be logged.
-4. Investigate critic loss behavior and, if possible, add Q-value prediction diagnostics.
-5. Select one hyperparameter to vary for the next pilot.
-6. Keep all other settings unchanged.
-7. Compare the next pilot against this baseline.
+Keep all other hyperparameters unchanged, including actor learning rate, alpha, update ratio, replay buffer, batch size, and training duration.
 
-### 8. Result files
+Use a new seed and a separate output directory.
 
-Run directory:
+Track:
 
-`results/CartPole-v1_sac_discrete_standard_ln_swap0.5_s0/`
+- Evaluation return at every 10k steps
+- Policy entropy
+- Q1 and Q2 losses
+- Actor, Q1, and Q2 effective ranks
+- Dormant fractions
+- Weight norms
 
-Files:
-- `config.yaml`
-- `provenance.yaml`
-- `eval.jsonl`
-- `train.jsonl`
-- `diagnostics.jsonl`
-- `episodes.jsonl`
-- `tasks.yaml`
-- `ckpt_task00.pt`
+This is a targeted hypothesis test, not a confirmed fix. If performance improves, repeat the configuration across additional seeds before treating the change as beneficial.
 
-**Overall conclusion:** Valid, reproducible SAC baseline established. Performance below target; further tuning and diagnosis required.
+### 10. Reproducibility
+
+- Run directory: `results/CartPole-v1_sac_discrete_standard_ln_swap0.5_s1`
+- Git commit: `cc58b4544c75021612ba71d8359f6d7bc4fb6c69`
+- Git dirty: `false`
+- Python: 3.12.16
+- PyTorch: 2.15.0
+- Gymnasium: 1.4.0
+- NumPy: 2.5.5
