@@ -2,12 +2,13 @@ from .base import Algorithm
 from .random_policy import RandomAlgorithm
 from .pqn import PQN
 from .sac_discrete import SACDiscrete
+from .ppo import PPO
 
 ALGORITHMS = {
     "random": RandomAlgorithm,
     "pqn": PQN,
     "sac_discrete": SACDiscrete,
-    # to be added: "ppo": PPO,
+    "ppo": PPO,
 }
 
 def make_algorithm(cfg, symmetry, seed): 

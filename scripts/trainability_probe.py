@@ -54,7 +54,8 @@ TARGET_LAYER_NORM = True
 # networks(). It must output one value per action so it can fit the equivariant
 # targets: a Q-network or policy logits, not a state-value network (one output, and
 # invariant rather than equivariant).
-PROBE_NETWORK = {"pqn": "q"}
+PROBE_NETWORK = {"pqn": "q",
+                 "ppo": "actor"}    # the policy logits, not the critic
 
 def probe_network(cfg) -> str:
     """
@@ -93,8 +94,11 @@ def equivariant_targets(cfg, sym, S: torch.Tensor) -> torch.Tensor:
     """
     # Same architecture family for every run, so targets don't depend on the run's
     # network kind or algorithm (always a PQN standard Q-network)
+    # algo_kwargs is cleared because it belongs to the run's algorithm and PQN rejects other
+    # algorithms' keys; it does not affect the network weights.
     target_cfg = dataclasses.replace(cfg, algo="pqn", network="standard", augment=False,
-                                     hidden=TARGET_HIDDEN, layer_norm=TARGET_LAYER_NORM) 
+                                     hidden=TARGET_HIDDEN, layer_norm=TARGET_LAYER_NORM,
+                                     algo_kwargs={})
     g = make_algorithm(target_cfg, sym, 10_000 + TARGET_SEED).networks()["q"]
 
     with torch.no_grad(): 

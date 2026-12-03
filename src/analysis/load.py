@@ -154,6 +154,11 @@ def load_episodes(root: str) -> pd.DataFrame:
 # Diagnostics compared at the end of each task (when the probe checkpoint is saved)
 DIAGNOSTICS = ("srank", "erank", "weight_norm", "dormant/mean")
 
+# The network whose diagnostics are compared, by algorithm: the same network the trainability
+# probe tests (PROBE_NETWORK in scripts/trainability_probe.py), so diagnostics and probe loss
+# describe one network. Algorithms not listed use "q".
+DIAGNOSTIC_NETWORK = {"pqn": "q", "ppo": "actor"}
+
 def load_diagnostics(root: str) -> pd.DataFrame:
     """
     Loads the end-of-task diagnostics of every finished run under root: for each 
@@ -178,8 +183,9 @@ def load_diagnostics(root: str) -> pd.DataFrame:
 
         # Keep the last snapshot of each task (records are in step order) 
         last = {}
+        net = DIAGNOSTIC_NETWORK.get(meta["algo"], "q")
         for rec in _read_jsonl(os.path.join(d, "diagnostics.jsonl")):
-            if rec.get("net", "q") == "q":
+            if rec.get("net", "q") == net:
                 last[rec["task_id"]] = rec
 
         for task_id, rec in sorted(last.items()):

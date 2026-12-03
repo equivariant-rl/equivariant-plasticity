@@ -1,0 +1,60 @@
+python run.py --config experiments/configs/ppo_main.yaml --seed 0 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 0 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 0 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 0 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 0 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 0 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 1 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 1 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 1 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 1 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 1 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 1 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 2 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 2 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 2 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 2 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 2 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 2 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 3 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 3 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 3 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 3 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 3 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 3 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 4 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 4 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 4 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 4 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 4 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 4 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 5 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 5 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 5 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 5 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 5 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 5 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 6 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 6 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 6 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 6 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 6 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 6 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 7 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 7 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 7 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 7 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 7 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 7 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 8 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 8 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 8 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 8 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 8 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 8 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 9 --set out_dir=$EQP_OUT/ppo_main/continual network=standard
+python run.py --config experiments/configs/ppo_main.yaml --seed 9 --set out_dir=$EQP_OUT/ppo_main/reinit network=standard reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 9 --set out_dir=$EQP_OUT/ppo_main/continual augment=true
+python run.py --config experiments/configs/ppo_main.yaml --seed 9 --set out_dir=$EQP_OUT/ppo_main/reinit augment=true reinit_per_task=network
+python run.py --config experiments/configs/ppo_main.yaml --seed 9 --set out_dir=$EQP_OUT/ppo_main/continual network=equivariant
+python run.py --config experiments/configs/ppo_main.yaml --seed 9 --set out_dir=$EQP_OUT/ppo_main/reinit network=equivariant reinit_per_task=network
