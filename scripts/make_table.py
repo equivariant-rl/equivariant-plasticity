@@ -29,6 +29,7 @@ on the PATH (skipped with a warning if either is missing).
 """
 
 import argparse
+import math
 import os
 import shutil
 import subprocess
@@ -221,8 +222,29 @@ def pqn_rows(agent, cfg) -> list[list[str]]:
             ["Gradient-norm clip", f"{agent.max_grad_norm:g}"]]
 
 
-# Each algorithm's own rows; SAC and PPO add an entry here
-HPARAM_ROWS = {"pqn": pqn_rows}
+def ppo_rows(agent, cfg) -> list[list[str]]:
+    """PPO's own hyperparameters, read from the agent so defaults are included."""
+    eps_exp = round(math.log10(agent.opt.defaults["eps"]))      # Adam's eps is a power of ten (1e-5)
+    return [["Optimizer", f"{type(agent.opt).__name__} ($\\epsilon = 10^{{{eps_exp}}}$)"],
+            ["Learning rate (constant)", f"{agent.lr:g}"],
+            ["Discount $\\gamma$", f"{agent.gamma:g}"],
+            ["GAE $\\lambda$", f"{agent.gae_lambda:g}"],
+            ["Parallel environments", f"{cfg.num_envs}"],
+            ["Rollout length per environment", f"{agent.rollout_len}"],
+            ["Epochs per rollout", f"{agent.epochs}"],
+            ["Minibatches per epoch",
+             f"{agent.minibatches} $\\times$ {cfg.num_envs * agent.rollout_len // agent.minibatches} transitions"],
+            ["Clip range $\\epsilon$", f"{agent.clip_eps:g}"],
+            ["Entropy coefficient", f"{agent.ent_coef:g}"],
+            ["Value-loss coefficient", f"{agent.vf_coef:g}"],
+            ["Value targets divided by", f"{agent.value_scale:g}"],
+            ["Advantage normalization", "per minibatch" if agent.norm_adv else "none"],
+            ["Gradient-norm clip (actor and critic separately)", f"{agent.max_grad_norm:g}"]]
+
+
+# Each algorithm's own rows; SAC adds an entry here
+HPARAM_ROWS = {"pqn": pqn_rows,
+               "ppo": ppo_rows}
 # Config fields the main grid varies on purpose; every other field must match across runs
 VARIED = {"name", "out_dir", "network", "augment", "seed", "reinit_per_task"}
 
