@@ -317,6 +317,8 @@ class SACDiscrete(Algorithm):
         log_probs = F.log_softmax(logits, dim=-1)
         probs = log_probs.exp()
 
+        entropy = -(probs * log_probs).sum(dim=-1).mean()
+
         # Freeze critic parameters during the actor update. Gradients still
         # flow through the selected Q-values to the policy probabilities.
         for parameter in self.q1.parameters():
@@ -341,7 +343,7 @@ class SACDiscrete(Algorithm):
         for parameter in self.q2.parameters():
             parameter.requires_grad_(True)
 
-        return actor_loss.detach()
+        return actor_loss.detach(), entropy.detach()
 
     @torch.no_grad()
     def _soft_update_targets(self):
@@ -372,19 +374,22 @@ class SACDiscrete(Algorithm):
         actor_losses = []
         q1_losses = []
         q2_losses = []
+        entropies = []
 
         for _ in range(self.updates_per_step):
             batch = self.buffer.sample(self.batch_size, self.device)
 
             q1_loss, q2_loss = self._update_critic(batch)
-            actor_loss = self._update_actor(batch)
+            actor_loss, entropy = self._update_actor(batch)
             self._soft_update_targets()
 
             q1_losses.append(q1_loss)
             q2_losses.append(q2_loss)
             actor_losses.append(actor_loss)
+            entropies.append(entropy)
 
         return {
+            "sac/entropy": torch.stack(entropies).mean().item(),
             "sac/actor_loss": torch.stack(actor_losses).mean().item(),
             "sac/q1_loss": torch.stack(q1_losses).mean().item(),
             "sac/q2_loss": torch.stack(q2_losses).mean().item(),
