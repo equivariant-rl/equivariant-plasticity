@@ -241,10 +241,24 @@ def ppo_rows(agent, cfg) -> list[list[str]]:
             ["Advantage normalization", "per minibatch" if agent.norm_adv else "none"],
             ["Gradient-norm clip (actor and critic separately)", f"{agent.max_grad_norm:g}"]]
 
+def sac_rows(agent, cfg) -> list[list[str]]:
+    """Discrete SAC's own hyperparameters, read from the agent so defaults are included."""
+    return [["Optimizer (actor and critics)", type(agent.actor_opt).__name__],
+            ["Actor learning rate (constant)", f"{agent.actor_lr:g}"],
+            ["Critic learning rate (constant)", f"{agent.critic_lr:g}"],
+            ["Discount $\\gamma$", f"{agent.gamma:g}"],
+            ["Entropy coefficient $\\alpha$ (fixed)", f"{agent.alpha:g}"],
+            ["Target-critic update $\\tau$", f"{agent.tau:g}"],
+            ["Replay buffer", f"{agent.buffer_size:,} transitions"],
+            ["Batch size", f"{agent.batch_size}"],
+            ["Updates start after", f"{agent.learning_starts:,} transitions"],
+            ["Parallel environments", f"{cfg.num_envs}"],
+            ["Gradient updates per step of all environments", f"{agent.updates_per_step}"]]
 
-# Each algorithm's own rows; SAC adds an entry here
+# Each algorithm's own rows, keyed by --algo
 HPARAM_ROWS = {"pqn": pqn_rows,
-               "ppo": ppo_rows}
+               "ppo": ppo_rows,
+               "sac": sac_rows}
 # Config fields the main grid varies on purpose; every other field must match across runs
 VARIED = {"name", "out_dir", "network", "augment", "seed", "reinit_per_task"}
 
