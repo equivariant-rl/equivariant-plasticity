@@ -384,6 +384,17 @@ TODO
     \label{fig:blocks}
 \end{figure*}
 
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig_width.pdf}
+    \caption{PQN probe plasticity loss against hidden width (tasks 10--19; IQM, 95\%
+    bootstrap CI). Each network is measured against fresh networks of the same width and
+    kind. Width 64 is the main grid (10 seeds); 91 is the matched-compute arm (standard
+    network only, 5 seeds); 32, 128 and 256 are exploratory (5 seeds per arm). No width
+    separates the two networks, and wider networks lose no less.}
+    \label{fig:width}
+\end{figure}
+
 \subsubsection{Discrete SAC.}
 % TEAMMATE (SAC): the same blocks as PQN (ReDo, equivariant + ReDo, LayerNorm off,
 % matched compute, agent reference), 5 seeds each, labelled exploratory.
