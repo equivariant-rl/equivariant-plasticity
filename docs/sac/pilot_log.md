@@ -269,36 +269,14 @@ This is a targeted hypothesis test, not a confirmed fix. If performance improves
 - Gymnasium: 1.4.0
 - NumPy: 2.5.5
 
-## SAC Pilot 3 — Reduced Critic Learning Rate
+## SAC Pilot 3, attempt 1: invalid (critic LR override not applied)
 
-**Status:** Completed  
-**Environment:** CartPole-v1  
-**Algorithm:** Discrete Soft Actor-Critic (SAC)  
-**Network:** Standard MLP with LayerNorm  
-**Seed:** 2  
-**Training steps:** 100,000  
-**Number of tasks:** 1  
-**Number of parallel environments:** 8
+**Date:** 2026-12-06
+**Seed:** 2
+**Status:** Invalid for the critic-LR hypothesis
 
-### 1. Objective
+The terminal config check showed `critic_lr: 0.0003`, not the intended 0.0001.
+The run is effectively a third baseline seed. Results directory renamed to
+`results/INVALID_pilot3_critic_lr_not_applied_baseline_s2`.
+Cause of the override failure: [fill in once found]
 
-Pilot 3 investigated whether reducing the critic learning rate could improve SAC training stability.
-
-The previous pilots showed inconsistent evaluation performance and occasional critic-loss spikes. The critics also had comparatively lower effective rank than the actor. These observations motivated testing a smaller critic learning rate.
-
-### 2. Intended configuration
-
-| Parameter | Value |
-|---|---:|
-| Buffer size | 100,000 |
-| Batch size | 256 |
-| Learning starts | 1,000 |
-| Gamma | 0.99 |
-| Tau | 0.005 |
-| Alpha | 0.2 |
-| Actor learning rate | 0.0003 |
-| Critic learning rate | 0.0001 (intended) |
-| Updates per step | 1 |
-| Seed | 2 |
-
-**Configuration note:** The terminal configuration check displayed `critic_lr: 0.0003`, whereas the intended Pilot 3 change was `0.0001`. The saved run configuration should be
