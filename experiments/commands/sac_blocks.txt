@@ -6,7 +6,7 @@ python run.py --config experiments/configs/sac_main.yaml --seed 0 --set out_dir=
 python run.py --config experiments/configs/sac_main.yaml --seed 0 --set out_dir=$EQP_OUT/sac_blocks/ln_off/reinit network=equivariant layer_norm=false reinit_per_task=network
 python run.py --config experiments/configs/sac_main.yaml --seed 0 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/continual network=standard hidden=91
 python run.py --config experiments/configs/sac_main.yaml --seed 0 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/reinit network=standard hidden=91 reinit_per_task=network
-python run.py --config experiments/configs/sac_main.yaml --seed 0 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent
+python run.py --config experiments/configs/sac_main.yaml --seed 0 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent n_tasks=20 steps_per_task=300000
 python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/redo/continual network=standard intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/equiv_redo/continual network=equivariant intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/ln_off/continual network=standard layer_norm=false
@@ -15,7 +15,7 @@ python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=
 python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/ln_off/reinit network=equivariant layer_norm=false reinit_per_task=network
 python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/continual network=standard hidden=91
 python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/reinit network=standard hidden=91 reinit_per_task=network
-python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent
+python run.py --config experiments/configs/sac_main.yaml --seed 1 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent n_tasks=20 steps_per_task=300000
 python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/redo/continual network=standard intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/equiv_redo/continual network=equivariant intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/ln_off/continual network=standard layer_norm=false
@@ -24,7 +24,7 @@ python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=
 python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/ln_off/reinit network=equivariant layer_norm=false reinit_per_task=network
 python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/continual network=standard hidden=91
 python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/reinit network=standard hidden=91 reinit_per_task=network
-python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent
+python run.py --config experiments/configs/sac_main.yaml --seed 2 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent n_tasks=20 steps_per_task=300000
 python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/redo/continual network=standard intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/equiv_redo/continual network=equivariant intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/ln_off/continual network=standard layer_norm=false
@@ -33,7 +33,7 @@ python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=
 python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/ln_off/reinit network=equivariant layer_norm=false reinit_per_task=network
 python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/continual network=standard hidden=91
 python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/reinit network=standard hidden=91 reinit_per_task=network
-python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent
+python run.py --config experiments/configs/sac_main.yaml --seed 3 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent n_tasks=20 steps_per_task=300000
 python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/redo/continual network=standard intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/equiv_redo/continual network=equivariant intervention=redo intervention_every=100000
 python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/ln_off/continual network=standard layer_norm=false
@@ -42,4 +42,4 @@ python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=
 python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/ln_off/reinit network=equivariant layer_norm=false reinit_per_task=network
 python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/continual network=standard hidden=91
 python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/matched_compute/reinit network=standard hidden=91 reinit_per_task=network
-python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent
+python run.py --config experiments/configs/sac_main.yaml --seed 4 --set out_dir=$EQP_OUT/sac_blocks/reinit_agent/reinit network=standard reinit_per_task=agent n_tasks=20 steps_per_task=300000
