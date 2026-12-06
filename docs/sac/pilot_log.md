@@ -280,3 +280,131 @@ The run is effectively a third baseline seed. Results directory renamed to
 `results/INVALID_pilot3_critic_lr_not_applied_baseline_s2`.
 Cause of the override failure: [fill in once found]
 
+## SAC Pilot 4 — Lower Actor and Critic Learning Rates
+
+**Status:** Completed  
+**Environment:** CartPole-v1  
+**Algorithm:** Discrete SAC  
+**Network:** Standard MLP with LayerNorm  
+**Seed:** 3  
+**Training steps:** 100,000
+
+### 1. Objective
+
+Pilot 4 examined SAC performance with both actor and critic learning rates reduced to 0.0001.
+
+Unlike Pilot 3, which was intended to change only the critic learning rate, Pilot 4 used a lower learning rate for both networks.
+
+### 2. Configuration
+
+| Parameter | Value |
+|---|---:|
+| Actor learning rate | 0.0001 |
+| Critic learning rate | 0.0001 |
+| Alpha | 0.2 |
+| Batch size | 256 |
+| Buffer size | 100,000 |
+| Learning starts | 1,000 |
+| Gamma | 0.99 |
+| Tau | 0.005 |
+| Updates per step | 1 |
+| Parallel environments | 8 |
+| Tasks | 1 |
+| Seed | 3 |
+| Augmentation | Disabled |
+| Layer normalization | Enabled |
+
+### 3. Evaluation results
+
+| Steps | Mean return |
+|---:|---:|
+| 0 | 44.2 |
+| 10,000 | 118.0 |
+| 20,000 | 275.2 |
+| 30,000 | 280.4 |
+| 40,000 | 239.6 |
+| 50,000 | 223.2 |
+| 60,000 | 230.6 |
+| 70,000 | 244.6 |
+| 80,000 | 257.0 |
+| 90,000 | 269.2 |
+| 100,000 | 230.8 |
+
+Peak observed return: **280.4 at 30,000 steps**.
+
+Final return: **230.8**.
+
+The agent learned quickly, reaching a mean return above 275 by 20k steps. Performance then declined, partially recovered, and declined again at the final evaluation.
+
+### 4. Training metrics
+
+At 100k steps:
+
+- Entropy: 0.357 nats
+- Actor loss: -42.240
+- Q1 loss: 0.356
+- Q2 loss: 0.280
+- Alpha: 0.2
+- Replay buffer size: 100,000
+
+Entropy during the final 20k steps was approximately 0.34–0.38 nats. This suggests the policy retained stochasticity, although entropy was somewhat lower than in Pilot 3.
+
+A critic-loss spike occurred at 86k:
+- Q1 loss: 1.497
+- Q2 loss: 1.257
+
+Both losses subsequently decreased. There was no sustained critic-loss divergence in the inspected records.
+
+### 5. Representation diagnostics
+
+At 100k steps:
+
+| Network | Effective rank | Stable rank | Dormant fraction | Weight norm |
+|---|---:|---:|---:|---:|
+| Actor | 14.103 | 52 | 0.0625 | 14.713 |
+| Q1 | 8.773 | 45 | 0.0859 | 17.453 |
+| Q2 | 8.372 | 43 | 0.1328 | 17.319 |
+
+The actor maintained a substantially higher effective rank than the critics.
+
+Q2 exhibited the highest dormant fraction, at approximately 13.3%. However, dormancy was not widespread across the networks.
+
+### 6. Comparison with previous pilots
+
+| Pilot | Seed | Final return | Peak observed return |
+|---|---:|---:|---:|
+| Pilot 1 | 0 | 144.4 | 167.6 |
+| Pilot 2 | 1 | 172.0 | 422.2 |
+| Pilot 3 | 2 | 225.2 | 281.0 |
+| Pilot 4 | 3 | 230.8 | 280.4 |
+
+Pilot 4 produced the highest final return among the four pilots, although its improvement over Pilot 3 was small.
+
+Because the runs used different seeds and Pilot 4 changed both learning rates, the comparison cannot establish the independent effect of either learning rate.
+
+### 7. Interpretation
+
+Pilot 4 confirms that SAC can learn useful CartPole behavior under the tested configuration. However, evaluation performance remained variable and did not reliably reach the target return of approximately 475.
+
+The training metrics did not show sustained entropy collapse or critic-loss divergence. The actor retained a higher effective rank than the critics, a pattern also observed in earlier pilots.
+
+The results suggest that the instability in evaluation performance cannot be explained by a simple entropy-collapse or critic-loss-divergence hypothesis based on the available measurements.
+
+### 8. Conclusion
+
+The four pilot runs establish a preliminary SAC baseline and identify useful metrics for the main research experiment.
+
+The pilot phase is concluded. No further implementation changes are planned before the main experiment.
+
+### 9. Result directory
+
+`results/CartPole-v1_sac_discrete_standard_ln_swap0.5_s3`
+
+Files inspected:
+- `eval.jsonl`
+- `train.jsonl`
+- `diagnostics.jsonl`
+- `config.yaml`
+
+
+
