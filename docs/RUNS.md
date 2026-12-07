@@ -7,7 +7,7 @@ lists exactly what it ran, so discrete SAC and PPO can match it.
 | Algorithm | Owner | Results folders | Status |
 |---|---|---|---|
 | PQN | Angie McGraw | `results/pqn_main`, `results/pqn_blocks` | Done: main grid (tag `grid-pqn-v1`), blocks (`blocks-pqn-v1`), width sweep (`sweep-pqn-v1`) |
-| Discrete SAC | Melanie Man | `results/sac_main`, `results/sac_blocks` | TODO |
+| Discrete SAC | Melanie Man | Done | TODO |
 | PPO | Mose Norman | `results/ppo_main`, `results/ppo_blocks` | TODO |
 
 ## 1. Shared settings (must match PQN)
