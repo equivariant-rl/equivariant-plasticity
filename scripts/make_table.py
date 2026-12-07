@@ -165,8 +165,13 @@ def main_table(root: str, algo: str = "pqn") -> str:
     caption = (f"Main {ALGO_NAMES[algo]} results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds "
                "[95\\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus "
                "that of fresh networks (0 = no plasticity loss; lower is better). Steps: typical steps "
-               "to reach a return of 475 (lower is better); contrasts are ratios. "
-               "$^\\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts.")
+               "to reach a return of 475 (lower is better); contrasts are ratios. ")
+    if all(("probe", c) in s.index for c in CONTRASTS):
+        caption += "$^\\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts."
+    else:
+        # A condition has no finished runs: its columns are n/a and the primary p-value is not
+        # corrected for the contrast that could not be computed.
+        caption += "$^\\dagger$Primary outcome. n/a: no finished runs. The $p$ shown is uncorrected."
     return table(rows, HEADER, "Outcome", caption, "tab:main" + suffix(algo))
 
 
