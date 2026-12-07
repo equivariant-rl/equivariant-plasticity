@@ -96,7 +96,8 @@ def main():
 
     ep = load_episodes(a.root)
     ep = ep[ep["algo"] == a.algo]
-    ep = ep[~ep.run_dir.map(am.is_dirty)]
+    dirty = {r: am.is_dirty(r) for r in ep.run_dir.unique()}
+    ep = ep[~ep.run_dir.map(dirty)]
     ep["condition"] = [am.condition_label(n, x) for n, x in zip(ep.network, ep.augment)]
     conds = [c for c in STYLE if c in set(ep.condition)]
     rng = np.random.default_rng(am.BOOT_SEED)

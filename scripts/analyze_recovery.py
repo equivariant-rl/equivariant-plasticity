@@ -78,7 +78,8 @@ def main():
 
     ep = load_episodes(a.root)
     ep = ep[ep["algo"] == a.algo] 
-    ep = ep[~ep.run_dir.map(am.is_dirty)]
+    dirty = {r: am.is_dirty(r) for r in ep.run_dir.unique()}
+    ep = ep[~ep.run_dir.map(dirty)]
 
     rt = recovery_time(ep) 
     rt["condition"] = [am.condition_label(n, x) for n, x in zip(rt.network, rt.augment)]
