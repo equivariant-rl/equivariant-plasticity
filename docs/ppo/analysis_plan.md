@@ -93,3 +93,25 @@ the ratio is unstable. The critic's value RMSE (logged as `value_rmse`, in retur
 fit measure to report.
 
 Commands: experiments/commands/ppo_main.txt (60 runs), experiments/commands/ppo_blocks.txt (45 runs).
+
+## Addendum: augment arm not completed (12/07/26, written after the grid ran)
+
+The ten augment + continual runs (seeds 0-9) crashed with NaN policy probabilities, between
+tasks 3 and 5. This deviates from the plan above in three ways, all forced by the failure:
+
+- The plan says runs without `run_info.jsonl` are excluded and rerun. They are not rerun:
+  with fixed seeds a rerun is expected to fail the same way, and rescuing the arm would
+  change PPO after seeing results. The ten runs are kept, as failures, in
+  `results/ppo_hold_aug/continual/` and reported with their evidence
+  (`run_log.md`).
+- The ten augment + reinit runs finished but are held out and not reported, because they
+  are the reference for an arm that did not finish, and they show the same instability.
+- The contrast `delta_aug` = equivariant - augment cannot be computed for PPO. The primary
+  outcome therefore has one contrast (`delta_arch`), so the Holm correction over two
+  contrasts reduces to the uncorrected p-value, and the PPO main table says so. The PPO
+  question of whether any benefit is architectural, and not due to seeing reflected data, is
+  left open.
+
+Everything else is as planned: standard and equivariant, continual and reinit, seeds 0-9;
+the five blocks, with standard and equivariant networks only (the blocks do not use the
+augment arm); the probe on the actor; the outcomes and contrasts above.

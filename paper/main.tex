@@ -385,13 +385,65 @@ TODO
 \subsection{PPO results}
 \label{sec:ppo-results}
 % TEAMMATE (PPO): same outcomes and figure layout as SAC.
-\teammate{PPO results: TODO}
+Standard and equivariant PPO each ran 10 seeds, continual and with a fresh network per
+task (Table~\ref{tab:main_ppo}). Standard PPO loses trainability: its probe plasticity
+loss is 0.76 [0.70, 0.81] on the log scale, so a continual network fits the probe's targets
+about twice as badly as a fresh one (a factor of $e^{0.76} \approx 2.1$). The equivariant
+network loses less, 0.57 [0.48, 0.71], a difference of $-0.18$ [$-0.29$, $-0.04$]
+($p = 0.021$). Unlike the PQN result this difference is detectable, but it rests on 10 seeds
+and one contrast: Holm correction was planned over two contrasts and the second (against
+augmentation) is missing (below), so $p = 0.021$ is not corrected for it. The
+return-based plasticity gap does not separate the two networks ($-0.01$ [$-0.03$, $0.03$],
+$p = 0.35$), and neither does the stable rank or the dormant fraction at task 19; the
+equivariant network's weight norm is slightly larger (19.2 vs.\ 18.4). All 400
+equivariant checkpoints (20 runs, 20 tasks) are exactly equivariant: relative error 0 and the
+mirrored action always agrees.
+
+The equivariant network also recovers faster after action flips, in about 36k steps
+against 53k (a ratio of 0.67 [0.57, 0.88]). Fresh networks show the same speed-up
+(ratio 0.70 [0.66, 0.74]: about 21k vs.\ 30k steps), so, as for PQN, the faster recovery
+is faster learning from the first task and not retained plasticity.
+
+\paragraph{Augmentation was unstable, and is not reported.} The ten augmented continual runs
+all terminated with NaN action probabilities, at tasks 3--5 (steps 0.97--1.5M of 6M). The
+logs show a long divergence before the crash, not a sudden failure: the approximate KL divergence
+between the policy and the one that collected the data exceeds 1 from steps 150k--372k
+onwards (median of each run's maximum $9.6 \times 10^{23}$), against 0.06 for standard and
+0.04 for equivariant PPO, which never exceed 0.43 in any run. Policy entropy collapses to 0.004
+(median over runs of each run's minimum). The augmented runs with a fresh network per task
+diverge the same way (maximum KL up to $3.4 \times 10^{6}$) but finish, because each task
+starts again from new weights. We think the cause is that mirrored samples are not draws
+from the current policy. At the end of task 2, the actors of the augmented continual runs give the
+mirror of a sampled action a log-probability as low as $-341$ (float32 overflows $\exp$
+at about 89), with on average 41\% of mirrored samples below $-10$, against 0.1\% for
+standard and 0\% for equivariant actors, whose own sampled actions are never that
+unlikely. Such samples make the importance ratio huge, and for a negative advantage the
+clipped objective does not bound the loss. This is a diagnosis from logged statistics and
+checkpoints; we did not observe the infinite gradient itself. Because the augmented
+continual arm did not finish, the contrast of the equivariant network against augmentation,
+the control for whether the benefit is architectural, cannot be computed for PPO, and we do not
+report the augmented reinit runs either. We did not retune PPO to rescue the arm: that would
+change the algorithm after seeing the results.
 
 \begin{figure*}[t]
     \centering
-    \placeholderfig{2.2in}{PPO: probe plasticity loss and recovery figure \teammate{TODO}}
-    \caption{\teammate{TODO: PPO results.}}
+    \includegraphics[width=\textwidth]{figures/fig_probe_ppo.pdf}
+    \caption{Trainability probe (PPO, actor network). (a) Probe plasticity loss per task; the
+    two networks overlap through task 11, the equivariant curve lies below the standard one
+    over tasks 12--18, and they meet again at task 19. (b) Primary outcome per continual seed (tasks 10--19) with IQM and 95\% bootstrap CI.
+    The augmentation arm is absent (see text).}
     \label{fig:ppo}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_recovery_ppo.pdf}
+    \caption{Training return against steps since a task switch (PPO, tasks 10--19).
+    (a) Continual agents after switches that flip the action labels. (b) Fresh networks
+    after every switch. IQM over 10 seeds with 95\% bootstrap bands; dotted line: the 475
+    threshold used for recovery time, which is measured per switch and averaged on a log
+    scale, so it need not match where these averaged curves cross the line.}
+    \label{fig:ppo-recovery}
 \end{figure*}
 \algtable{table_main_ppo}{PPO: main results (make\_table --algo ppo)}
 
@@ -453,7 +505,33 @@ TODO
 
 \subsubsection{PPO.}
 % TEAMMATE (PPO): as for SAC.
-\teammate{PPO ablations: TODO}
+The same five blocks as for PQN, with standard and equivariant networks only (5 seeds per
+block, exploratory, no multiplicity correction; Figure~\ref{fig:ppo-blocks} and the appendix
+table), all measured as in the main grid. Nothing here rests on one contrast alone.
+\emph{ReDo} is much less effective than for PQN: it lowers the standard network's loss
+from 0.76 to 0.66 ($-0.09$ [$-0.23$, $-0.02$], $p = 0.02$) and does not help the equivariant
+network ($+0.10$ [$-0.15$, $0.53$], $p = 0.40$), so unlike PQN, where it lowers the loss by 0.90, it does not remove it.
+\emph{Matched compute}: a standard network of hidden size 91 loses no less than the standard
+one (0.83 [0.71, 0.86]), and the equivariant network loses less than it ($-0.26$ [$-0.35$,
+$-0.08$], $p = 0.008$), so the difference is not extra computation. \emph{Reference}: an
+agent-level fresh start, in place of a fresh network, changes nothing ($-0.01$ [$-0.08$,
+$0.07$], $p = 0.79$). \emph{LayerNorm off}: the standard network loses more (1.23 [0.80,
+1.88]) than the equivariant one (0.63 [0.42, 0.88]), a difference of $-0.60$ [$-1.25$,
+$-0.10$] ($p = 0.02$), but with wide intervals at 5 seeds, and each arm is measured against
+LayerNorm-off fresh networks, so these levels are not comparable with the main grid. We read
+the blocks as consistent with the main result, and not as a separate finding: the one
+intervention that worked for PQN, ReDo, does not here.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_blocks_ppo.pdf}
+    \caption{PPO controls and ablations (exploratory; 5 seeds per block). Probe plasticity
+    loss over blocks of 5 tasks, IQM with 95\% bootstrap bands; shaded: tasks 10--19.
+    (a) ReDo for both networks. (b) A standard network with matched compute (hidden 91) and an
+    agent-level reinitialization reference. (c) Without LayerNorm, measured against
+    LayerNorm-off fresh networks; compare within the panel only.}
+    \label{fig:ppo-blocks}
+\end{figure*}
 
 \subsection{When equivariance helps, and when it does not}
 % Helps: learning speed, from scratch and after flips (x0.65, x0.74), at no parameter
@@ -521,7 +599,16 @@ TODO
 \algtable{table_diagnostics_sac}{Discrete SAC diagnostics at task 19}
 \algtable{table_diagnostics_ppo}{PPO diagnostics at task 19}
 \input{tables/table_blocks}
+\algtable{table_blocks_ppo}{PPO: extra blocks}
 
-% [SAC / PPO appendix figures and tables.]
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_diagnostics_ppo.pdf}
+    \caption{Diagnostics of the actor at the end of each task (PPO). Thick lines with 95\%
+    bootstrap bands: continual agents; thin faded lines: fresh networks.}
+    \label{fig:diagnostics-ppo}
+\end{figure*}
+
+% [SAC appendix figures and tables.]
 
 \end{document}
