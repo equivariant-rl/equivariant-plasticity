@@ -84,6 +84,21 @@ def ratio(r: pd.Series) -> str:
     """A log-scale contrast as a ratio of typical steps, with its CI and p-value."""
     return stack(f"$\\times${np.exp(r.iqm):.2f} ({pval(r.p)})", f"[{np.exp(r.ci_low):.2f}, {np.exp(r.ci_high):.2f}]")
 
+def or_na(f) -> str:
+    """
+    Calls f() and returns its text, or "n/a" when a row it needs is missing
+    (e.g. PPO has no augment runs yet, so summary.csv has no augment rows).
+
+    Args:
+        f: a no-argument function that formats one table cell.
+
+    Returns:
+        str
+    """
+    try:
+        return f()
+    except KeyError:
+        return "n/a"
 
 def table(rows: list[list[str]], header: list[str], first: str, caption: str, label: str,
           wide: bool = True) -> str:
@@ -133,19 +148,19 @@ def main_table(root: str, algo: str = "pqn") -> str:
     rows = []
     # Probe (primary): Holm-corrected p for the contrasts
     rows.append(["Probe plasticity loss$^\\dagger$"]
-                + [interval(*s.loc[("probe", c), ["iqm", "ci_low", "ci_high"]]) for c in CONDS]
-                + [interval(*s.loc[("probe", c), ["iqm", "ci_low", "ci_high"]],
-                            extra=pval(s.loc[("probe", c), "p_holm"])) for c in CONTRASTS])
+                + [or_na(lambda: interval(*s.loc[("probe", c), ["iqm", "ci_low", "ci_high"]])) for c in CONDS]
+                + [or_na(lambda: interval(*s.loc[("probe", c), ["iqm", "ci_low", "ci_high"]],
+                                          extra=pval(s.loc[("probe", c), "p_holm"]))) for c in CONTRASTS])
     # Plasticity gap (secondary): uncorrected p
     rows.append(["Plasticity gap (return)"]
-                + [interval(*s.loc[("gap", c), ["iqm", "ci_low", "ci_high"]], d=3) for c in CONDS]
-                + [interval(*s.loc[("gap", c), ["iqm", "ci_low", "ci_high"]], d=3,
-                            extra=pval(s.loc[("gap", c), "p"])) for c in CONTRASTS])
+                + [or_na(lambda: interval(*s.loc[("gap", c), ["iqm", "ci_low", "ci_high"]], d=3)) for c in CONDS]
+                + [or_na(lambda: interval(*s.loc[("gap", c), ["iqm", "ci_low", "ci_high"]], d=3,
+                                          extra=pval(s.loc[("gap", c), "p"]))) for c in CONTRASTS])
     # Recovery and learning speed: typical steps, contrasts as ratios
     for name, label in [("recovery_after_flips", "Recovery after flips (steps)"),
                         ("fresh_learning_speed", "Fresh-network learning (steps)")]:
-        rows.append([label] + [steps(r.loc[(name, c)]) for c in CONDS]
-                    + [ratio(r.loc[(name, c)]) for c in CONTRASTS])
+        rows.append([label] + [or_na(lambda: steps(r.loc[(name, c)])) for c in CONDS]
+                    + [or_na(lambda: ratio(r.loc[(name, c)])) for c in CONTRASTS])
 
     caption = (f"Main {ALGO_NAMES[algo]} results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds "
                "[95\\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus "
@@ -163,11 +178,11 @@ def diagnostics_table(root: str, algo: str = "pqn") -> str:
     for k, label in [("srank", "srank"), ("dormant/mean", "Dormant fraction"), ("weight_norm", "Weight norm")]:
         dec = 1 if k != "dormant/mean" else 3
         rows.append([f"{label}, continual"]
-                    + [interval(*d.loc[(k, "none", c), ["iqm", "ci_low", "ci_high"]], d=dec) for c in CONDS]
-                    + [interval(*d.loc[(k, "none", c), ["iqm", "ci_low", "ci_high"]], d=dec,
-                                extra=pval(d.loc[(k, "none", c), "p"])) for c in CONTRASTS])
+                    + [or_na(lambda: interval(*d.loc[(k, "none", c), ["iqm", "ci_low", "ci_high"]], d=dec)) for c in CONDS]
+                    + [or_na(lambda: interval(*d.loc[(k, "none", c), ["iqm", "ci_low", "ci_high"]], d=dec,
+                                              extra=pval(d.loc[(k, "none", c), "p"]))) for c in CONTRASTS])
         rows.append([f"{label}, fresh"]
-                    + [interval(*d.loc[(k, "network", c), ["iqm", "ci_low", "ci_high"]], d=dec) for c in CONDS]
+                    + [or_na(lambda: interval(*d.loc[(k, "network", c), ["iqm", "ci_low", "ci_high"]], d=dec)) for c in CONDS]
                     + ["", ""])
 
     caption = (f"{ALGO_NAMES[algo]} diagnostics at the end of task 19 (exploratory; no multiplicity correction). IQM over 10 "

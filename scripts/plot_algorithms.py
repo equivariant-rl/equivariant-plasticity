@@ -45,6 +45,8 @@ ALGORITHMS = [("(a) PQN", "pqn_root", "results/pqn_main"),
               ("(b) Discrete SAC", "sac_root", "results/sac_main"),
               ("(c) PPO", "ppo_root", "results/ppo_main")]
 
+ALGO_OF = {"pqn_root": "pqn", "sac_root": "sac_discrete", "ppo_root": "ppo"}
+
 # metric -> (output file name, y-axis label)
 METRICS = {"probe": ("fig_algorithms", "Probe plasticity loss\n(log loss ratio vs. fresh network)"),
            "return": ("fig_algorithms_return", "Eval return\n(mean over task)"),
@@ -80,7 +82,7 @@ def block_axis(ax) -> None:
     ax.set_xlabel(f"Tasks (blocks of {ph.BLOCK})")
 
 
-def draw_probe(ax, root: str, rng: np.random.Generator) -> None:
+def draw_probe(ax, root: str, rng: np.random.Generator, algo: str) -> None:
     """
     Probe plasticity loss per block of tasks, one curve per condition.
 
@@ -92,7 +94,7 @@ def draw_probe(ax, root: str, rng: np.random.Generator) -> None:
     Returns:
         None
     """
-    df = am.load_tables(root)
+    df = am.load_tables(root, algo=algo)
     for cond in [c for c in STYLE if c in set(df.condition)]:
         s = STYLE[cond]
         C = ph.task_table(df, cond, "none", "probe_loss")
@@ -102,7 +104,7 @@ def draw_probe(ax, root: str, rng: np.random.Generator) -> None:
         ax.plot(t, mid, color=s["color"], ls=s["ls"], lw=1.5, marker=s["marker"], ms=4, label=s["short"])
 
 
-def draw_return(ax, root: str, rng: np.random.Generator) -> None:
+def draw_return(ax, root: str, rng: np.random.Generator, algo: str) -> None:
     """
     Greedy-eval return of the continual agents per block of tasks, one curve per condition.
 
@@ -114,8 +116,8 @@ def draw_return(ax, root: str, rng: np.random.Generator) -> None:
     Returns:
         None
     """
+    df = am.load_tables(root, algo=algo)
     ax.axhline(ph.CEILING, color=MUTED, lw=0.8, ls=":")
-    df = am.load_tables(root)
     for cond in [c for c in STYLE if c in set(df.condition)]:
         s = STYLE[cond]
         C = ph.task_table(df, cond, "none", "auc")
@@ -125,7 +127,7 @@ def draw_return(ax, root: str, rng: np.random.Generator) -> None:
     ax.set_ylim(0, ph.CEILING * 1.08)
 
 
-def draw_weight_norm(ax, root: str, rng: np.random.Generator) -> None:
+def draw_weight_norm(ax, root: str, rng: np.random.Generator, algo: str) -> None:
     """
     Weight norm per task: continual agents bold with a band, fresh networks faint.
 
@@ -185,7 +187,7 @@ def main():
             ax.axhline(0, color=MUTED, lw=0.8)
 
         if has_runs(root):
-            DRAW[a.metric](ax, root, rng)
+            DRAW[a.metric](ax, root, rng, ALGO_OF[flag])
         else:
             print(f"no finished runs in {root}; panel left empty")
             ax.text(0.5, 0.5, f"no runs yet\n({root})", transform=ax.transAxes,
