@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Main PPO results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds [95\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus that of fresh networks (0 = no plasticity loss; lower is better). Steps: typical steps to reach a return of 475 (lower is better); contrasts are ratios. $^\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts.}
+\label{tab:main_ppo}
+\begin{tabular}{lccccc}
+\toprule
+Outcome & Standard & Augment & Equivariant & Equiv.\,$-$\,Std. & Equiv.\,$-$\,Aug. \\
+\midrule
+Probe plasticity loss$^\dagger$ & \begin{tabular}[t]{@{}c@{}}$0.76$ \\ {\footnotesize [$0.70$, $0.81$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$0.57$ \\ {\footnotesize [$0.48$, $0.71$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.18$ ($p=0.02$) \\ {\footnotesize [$-0.29$, $-0.04$]}\end{tabular} & n/a \\ \addlinespace
+Plasticity gap (return) & \begin{tabular}[t]{@{}c@{}}$0.043$ \\ {\footnotesize [$0.033$, $0.056$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$0.032$ \\ {\footnotesize [$0.024$, $0.071$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.011$ ($p=0.35$) \\ {\footnotesize [$-0.026$, $0.031$]}\end{tabular} & n/a \\ \addlinespace
+Recovery after flips (steps) & \begin{tabular}[t]{@{}c@{}}53.4k \\ {\footnotesize [47.2, 59.6]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}35.9k \\ {\footnotesize [31.7, 45.6]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.67 ($p=0.01$) \\ {\footnotesize [0.57, 0.88]}\end{tabular} & n/a \\ \addlinespace
+Fresh-network learning (steps) & \begin{tabular}[t]{@{}c@{}}30.1k \\ {\footnotesize [28.9, 31.4]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}21.1k \\ {\footnotesize [20.4, 21.9]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.70 ($p<0.001$) \\ {\footnotesize [0.66, 0.74]}\end{tabular} & n/a \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}

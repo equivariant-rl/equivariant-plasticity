@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{PPO diagnostics at the end of task 19 (exploratory; no multiplicity correction). IQM over 10 seeds [95\% bootstrap CI]. srank and dormant fraction swing strongly from task to task (Appendix figure), so their task-19 contrasts are fragile.}
+\label{tab:diagnostics_ppo}
+\begin{tabular}{lccccc}
+\toprule
+Diagnostic & Standard & Augment & Equivariant & Equiv.\,$-$\,Std. & Equiv.\,$-$\,Aug. \\
+\midrule
+srank, continual & \begin{tabular}[t]{@{}c@{}}$52.2$ \\ {\footnotesize [$50.8$, $52.7$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$52.8$ \\ {\footnotesize [$51.5$, $53.8$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.7$ ($p=0.36$) \\ {\footnotesize [$-0.7$, $2.2$]}\end{tabular} & n/a \\ \addlinespace
+srank, fresh & \begin{tabular}[t]{@{}c@{}}$54.2$ \\ {\footnotesize [$53.7$, $54.8$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$55.7$ \\ {\footnotesize [$54.7$, $56.2$]}\end{tabular} &  &  \\ \addlinespace
+Dormant fraction, continual & \begin{tabular}[t]{@{}c@{}}$0.031$ \\ {\footnotesize [$0.020$, $0.048$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$0.040$ \\ {\footnotesize [$0.026$, $0.057$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.009$ ($p=0.36$) \\ {\footnotesize [$-0.013$, $0.029$]}\end{tabular} & n/a \\ \addlinespace
+Dormant fraction, fresh & \begin{tabular}[t]{@{}c@{}}$0.118$ \\ {\footnotesize [$0.103$, $0.135$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$0.096$ \\ {\footnotesize [$0.086$, $0.113$]}\end{tabular} &  &  \\ \addlinespace
+Weight norm, continual & \begin{tabular}[t]{@{}c@{}}$18.4$ \\ {\footnotesize [$18.2$, $18.6$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$19.2$ \\ {\footnotesize [$19.1$, $19.5$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.8$ ($p<0.001$) \\ {\footnotesize [$0.5$, $1.1$]}\end{tabular} & n/a \\ \addlinespace
+Weight norm, fresh & \begin{tabular}[t]{@{}c@{}}$13.8$ \\ {\footnotesize [$13.7$, $13.8$]}\end{tabular} & n/a & \begin{tabular}[t]{@{}c@{}}$14.0$ \\ {\footnotesize [$13.9$, $14.1$]}\end{tabular} &  &  \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,42 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{PPO hyperparameters, shared by every condition and seed of the main grid (40 runs). Read from the runs' saved configurations and the agent they build, so defaults the configuration file leaves out are included.}
+\label{tab:hyperparameters_ppo}
+\begin{tabular}{lc}
+\toprule
+Setting & Value \\
+\midrule
+Optimizer & Adam ($\epsilon = 10^{-5}$) \\ \addlinespace
+Learning rate (constant) & 0.0003 \\ \addlinespace
+Discount $\gamma$ & 0.99 \\ \addlinespace
+GAE $\lambda$ & 0.95 \\ \addlinespace
+Parallel environments & 8 \\ \addlinespace
+Rollout length per environment & 128 \\ \addlinespace
+Epochs per rollout & 4 \\ \addlinespace
+Minibatches per epoch & 4 $\times$ 256 transitions \\ \addlinespace
+Clip range $\epsilon$ & 0.2 \\ \addlinespace
+Entropy coefficient & 0.01 \\ \addlinespace
+Value-loss coefficient & 0.5 \\ \addlinespace
+Value targets divided by & 100 \\ \addlinespace
+Advantage normalization & per minibatch \\ \addlinespace
+Gradient-norm clip (actor and critic separately) & 0.5 \\ \addlinespace
+\midrule
+Hidden layers $\times$ width & 2 $\times$ 64 \\ \addlinespace
+LayerNorm & yes \\ \addlinespace
+Activation & ReLU \\ \addlinespace
+\midrule
+Tasks & 20 \\ \addlinespace
+Steps per task (all environments) & 300,000 \\ \addlinespace
+Action-swap probability per task & 0.5 \\ \addlinespace
+Reward shaping varied per task & yes \\ \addlinespace
+Task-sequence seed & 0 \\ \addlinespace
+\midrule
+Diagnostics and eval every & 10,000 steps \\ \addlinespace
+Greedy eval episodes & 5 \\ \addlinespace
+Diagnostic reference states & 256 + mirror images \\ \addlinespace
+Seeds & 0--9 \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table}
