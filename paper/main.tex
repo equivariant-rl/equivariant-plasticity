@@ -251,13 +251,64 @@ TODO
 %   coefficient, GAE settings, what happens to the optimizer at a task switch.
 % - Which network the trainability probe uses (scripts/trainability_probe.py currently
 %   takes networks()["q"]; PPO needs a choice, e.g. the value network).
-\teammate{PPO description: TODO}
+PPO~\citep{schulman2017ppo} is our on-policy algorithm: it updates only on the rollout
+just collected by the current policy and then discards it, using a clipped surrogate
+objective so that one rollout can be reused for several epochs, with advantages from
+generalized advantage estimation~\citep{schulman2016gae}. Algorithm~\ref{alg:ppo} is our
+continual version. The actor outputs the two action logits and the critic a single value.
+With the equivariant network the actor is equivariant (the logits of a mirrored state are
+the swapped logits) and the critic is invariant (the value of a mirrored state is
+unchanged), so the policy satisfies $\pi(\sigma a \mid g s) = \pi(a \mid s)$ exactly. An
+agent's two networks are always of the same kind. With augmentation, every rollout sample
+is joined by its mirror image with the same advantage and return, because rewards and
+episode ends are mirror-symmetric, which doubles the batch; the old log-probabilities of
+the mirrored samples come from the current policy before any update, so every ratio starts
+at one. Bootstrapping uses the value of the true next observation at truncations
+(time limits and task-boundary cuts) and stops at terminations, and advantage estimates
+do not run across an episode boundary. Our settings differ from common implementations in
+four ways, chosen to keep the agent identical across tasks: the learning rate is constant
+(no annealing), the actor and critic gradients are clipped separately, advantages are
+normalized per minibatch, and there is no value clipping. Value targets are divided by a
+fixed constant (100) so the critic's output stays near one; without it the critic could
+not reach the return scale within a task and its diagnostics reflected that artifact, not
+plasticity. At a task switch a continual agent keeps its weights and optimizer state; a
+reinitialized reference replaces the actor, the critic and the optimizer. The
+trainability probe uses the actor, because the critic has one output and is invariant
+under mirroring, so it cannot fit the probe's equivariant targets. Hyperparameters are in
+Appendix A.
 
 \begin{algorithm}[t]
-\caption{Continual PPO \teammate{TODO}}
+\caption{Continual PPO with GAE (after Schulman et al.)}
 \label{alg:ppo}
 \begin{algorithmic}[1]
-\STATE \teammate{TODO: same structure as Algorithm~\ref{alg:pqn} (task loop, reinit, augmentation step)}
+\REQUIRE tasks $\mathcal{M}_0,\dots,\mathcal{M}_{K-1}$; network kind (standard, augment, or equivariant); reinit flag
+\STATE $\theta, \phi \leftarrow$ initialise actor $\pi_\theta$ and critic $V_\phi$ (LayerNorm MLPs; symmetrized if equivariant)
+\FOR{$k = 0$ \TO $K-1$}
+    \STATE switch all $I$ environments to task $\mathcal{M}_k$
+    \IF{reinit}
+        \STATE $\theta, \phi \leftarrow$ fresh initialisation; reset the optimizer
+    \ENDIF
+    \FOR{each step $t$ of task $k$}
+        \FOR{each $i \in \{0,\dots,I-1\}$ (in parallel)}
+            \STATE $a^i_t \sim \pi_\theta(\cdot \mid s^i_t)$
+            \STATE $r^i_t,\ s^i_{t+1} \sim \mathcal{M}_k(s^i_t, a^i_t)$
+        \ENDFOR
+        \IF{$t \bmod T = 0$}
+            \STATE compute $\hat{A}^i_\tau$ by GAE$(\gamma, \lambda)$ for the last $T$ steps, bootstrapping from $V_\phi(s^i_{\tau+1})$ at truncations, stopping at terminations; $R^i_\tau \leftarrow \hat{A}^i_\tau + V_\phi(s^i_\tau)$
+            \STATE $\mathcal{D} \leftarrow \{(s^i_\tau, a^i_\tau, \hat{A}^i_\tau, R^i_\tau)\}$
+            \IF{augment}
+                \STATE $\mathcal{D} \leftarrow \mathcal{D} \cup \{(g s, \sigma a, \hat{A}, R) : (s, a, \hat{A}, R) \in \mathcal{D}\}$
+            \ENDIF
+            \STATE $\pi_{\text{old}} \leftarrow \pi_\theta$
+            \FOR{each epoch, and each minibatch $B \subset \mathcal{D}$}
+                \STATE $\rho \leftarrow \pi_\theta(a \mid s) / \pi_{\text{old}}(a \mid s)$
+                \STATE $L \leftarrow -\mathbb{E}_B\big[\min(\rho \hat{A},\ \mathrm{clip}(\rho, 1 \pm \varepsilon)\hat{A})\big] + c_v\, \mathbb{E}_B\big[\tfrac12 (V_\phi(s) - R)^2\big] - c_e\, \mathbb{E}_B\big[\mathcal{H}(\pi_\theta(\cdot \mid s))\big]$
+                \STATE $\theta, \phi \leftarrow$ Adam step on $L$ (actor and critic gradients each clipped)
+            \ENDFOR
+            \STATE discard $\mathcal{D}$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
 \end{algorithmic}
 \end{algorithm}
 
