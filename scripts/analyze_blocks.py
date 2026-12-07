@@ -109,8 +109,9 @@ def main():
     # Each arm: IQM of the probe outcome over continual seeds, 
     # with a 95% bootstrap CI
     rows, boots, iqms = [], {}, {}
-    arms = [k for k in ARMS if not k.startswith("width")] if a.algo == "sac_discrete" else list(ARMS)
-    contrasts = [c for c in CONTRASTS if not c[0].startswith("width")] if a.algo == "sac_discrete" else CONTRASTS
+    present = set(df.block)
+    arms = [k for k, ((cb, _, _), (rb, _, _)) in ARMS.items() if cb in present and rb in present]
+    contrasts = [c for c in CONTRASTS if c[1] in arms and c[2] in arms]
     for arm in arms: 
         C, R = arm_matrices(df, arm) 
         vals = am.probe_outcome(C, R) 
