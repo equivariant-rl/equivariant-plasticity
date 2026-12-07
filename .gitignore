@@ -231,4 +231,4 @@ paper/*.bbl
 paper/*.blg
 paper/*.log
 paper/*.out
-paper/main.pdf
+paper/main.pdf.vscode/
