@@ -36,6 +36,8 @@ OFFSET = 1.03   # nudge the two series apart horizontally (log axis) so the CIs 
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--algo", default="pqn",
+               choices=["pqn", "sac_discrete", "ppo"])
     p.add_argument("--blocks-root", default="results/pqn_blocks")
     a = p.parse_args()
 

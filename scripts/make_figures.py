@@ -92,10 +92,13 @@ def main():
     main_root = a.main_root or f"results/{a.algo}_main"
     blocks_root = a.blocks_root or f"results/{a.algo}_blocks"
     has_blocks = os.path.isdir(blocks_root) and len(find_runs(blocks_root)[0]) > 0
-    has_width = has_blocks and os.path.isdir(os.path.join(blocks_root, "width_32"))
+    has_width = (a.algo == "pqn" and has_blocks
+                 and os.path.isdir(os.path.join(blocks_root, "width_32")))
 
-    main_args = ["--root", main_root]
-    both_args = ["--main-root", main_root, "--blocks-root", blocks_root]
+    analysis_algo = "sac_discrete" if a.algo == "sac" else a.algo
+    main_args = ["--root", main_root, "--algo", analysis_algo]
+    both_args = ["--main-root", main_root, "--blocks-root", blocks_root,
+                 "--algo", analysis_algo]
     start = time.time()
 
     if a.probe:
@@ -120,12 +123,8 @@ def main():
     if has_width:
         run("scripts.plot_width", "--blocks-root", blocks_root)
     run("scripts.plot_recovery", *main_args)
-    run("scripts.plot_algorithms", f"--{a.algo}-root", main_root)
-    for metric in ["return", "weight_norm"]:
-        run("scripts.plot_algorithms", f"--{a.algo}-root", main_root, "--metric", metric)
-    if has_blocks:
-        run("scripts.plot_ablations", f"--{a.algo}-blocks", blocks_root)
-    run("scripts.plot_recovery_algorithms", f"--{a.algo}-root", main_root)
+    # Cross-algorithm and multi-algorithm ablation plots are skipped in this
+    # single-algorithm SAC figure pass.
     run("scripts.make_table", "--algo", a.algo, "--root", main_root, "--blocks-root", blocks_root,
         "--out", os.path.join(a.paper, "tables"))
 
@@ -141,7 +140,6 @@ def main():
     if has_width:
         figures.append((blocks_root, "fig_width"))
     copies = [(root, name, name + suffix(a.algo)) for root, name in figures]
-    copies.append(("results", "fig_algorithms", "fig_algorithms"))
     for root, name, dest in copies:
         for ext in ["pdf", "png"]:
             shutil.copy2(os.path.join(root, f"{name}.{ext}"), os.path.join(out, f"{dest}.{ext}"))

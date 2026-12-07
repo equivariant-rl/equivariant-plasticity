@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Discrete SAC diagnostics at the end of task 19 (exploratory; no multiplicity correction). IQM over 10 seeds [95\% bootstrap CI]. srank and dormant fraction swing strongly from task to task (Appendix figure), so their task-19 contrasts are fragile.}
+\label{tab:diagnostics_sac}
+\begin{tabular}{lccccc}
+\toprule
+Diagnostic & Standard & Augment & Equivariant & Equiv.\,$-$\,Std. & Equiv.\,$-$\,Aug. \\
+\midrule
+srank, continual & \begin{tabular}[t]{@{}c@{}}$51.3$ \\ {\footnotesize [$50.2$, $52.7$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$47.3$ \\ {\footnotesize [$44.3$, $49.5$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$52.0$ \\ {\footnotesize [$51.0$, $52.7$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.7$ ($p=0.53$) \\ {\footnotesize [$-1.0$, $2.0$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$4.7$ ($p<0.001$) \\ {\footnotesize [$2.2$, $7.8$]}\end{tabular} \\ \addlinespace
+srank, fresh & \begin{tabular}[t]{@{}c@{}}$43.8$ \\ {\footnotesize [$43.2$, $44.7$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$42.5$ \\ {\footnotesize [$41.2$, $43.8$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$43.0$ \\ {\footnotesize [$42.0$, $44.0$]}\end{tabular} &  &  \\ \addlinespace
+Dormant fraction, continual & \begin{tabular}[t]{@{}c@{}}$0.040$ \\ {\footnotesize [$0.034$, $0.051$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.089$ \\ {\footnotesize [$0.062$, $0.117$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.047$ \\ {\footnotesize [$0.039$, $0.064$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.007$ ($p=0.38$) \\ {\footnotesize [$-0.008$, $0.023$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.042$ ($p=0.008$) \\ {\footnotesize [$-0.070$, $-0.012$]}\end{tabular} \\ \addlinespace
+Dormant fraction, fresh & \begin{tabular}[t]{@{}c@{}}$0.126$ \\ {\footnotesize [$0.113$, $0.145$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.145$ \\ {\footnotesize [$0.132$, $0.165$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.134$ \\ {\footnotesize [$0.113$, $0.158$]}\end{tabular} &  &  \\ \addlinespace
+Weight norm, continual & \begin{tabular}[t]{@{}c@{}}$27.8$ \\ {\footnotesize [$27.5$, $28.1$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$25.5$ \\ {\footnotesize [$25.4$, $25.8$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$29.8$ \\ {\footnotesize [$29.4$, $30.3$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$2.0$ ($p<0.001$) \\ {\footnotesize [$1.5$, $2.5$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$4.2$ ($p<0.001$) \\ {\footnotesize [$3.8$, $4.7$]}\end{tabular} \\ \addlinespace
+Weight norm, fresh & \begin{tabular}[t]{@{}c@{}}$17.2$ \\ {\footnotesize [$17.0$, $17.3$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$16.6$ \\ {\footnotesize [$16.5$, $16.6$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$17.5$ \\ {\footnotesize [$17.4$, $17.5$]}\end{tabular} &  &  \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}

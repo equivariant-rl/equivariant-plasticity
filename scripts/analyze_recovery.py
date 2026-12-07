@@ -73,9 +73,11 @@ def switch_matrix(rt: pd.DataFrame, cond: str, reinit: str, flips_only: bool):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
-    ep = load_episodes(a.root) 
+    ep = load_episodes(a.root)
+    ep = ep[ep["algo"] == a.algo] 
     ep = ep[~ep.run_dir.map(am.is_dirty)]
 
     rt = recovery_time(ep) 

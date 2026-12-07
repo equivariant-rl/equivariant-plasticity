@@ -46,6 +46,8 @@ def main():
         p.add_argument("--" + flag.replace("_", "-"), dest=flag, default=default)
     p.add_argument("--poster", action="store_true", help="larger text and a wider figure, for the A0 poster")
     p.add_argument("--out", default="results")
+    p.add_argument("--algo", default="pqn",
+               choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
     name = "fig_ablations_poster" if a.poster else "fig_ablations"   # never overwrite the paper version
 

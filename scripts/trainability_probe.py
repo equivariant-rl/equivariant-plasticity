@@ -170,6 +170,8 @@ def probe_run(run_dir: str, steps: int = PROBE_STEPS, n_states: int = PROBE_STAT
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--algo", default="pqn",
+               choices=["pqn", "sac_discrete", "ppo"])
     p.add_argument("runs", nargs="+", help="run folders to probe")
     a = p.parse_args()
 

@@ -96,11 +96,13 @@ def check_run(run_dir: str) -> pd.DataFrame:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
     torch.set_num_threads(1) 
     finished, _ = find_runs(a.root)
-    runs = [os.path.normpath(r) for r in finished if not am.is_dirty(r)]
+    runs = [os.path.normpath(r) for r in finished
+            if not am.is_dirty(r) and read_run_config(r).get("algo") == a.algo]
 
     df = pd.concat([check_run(r) for r in runs], ignore_index=True)
     df["condition"] = [am.condition_label(n, x) for n, x in zip(df.network, df.augment)]

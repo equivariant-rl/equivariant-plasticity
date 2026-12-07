@@ -69,9 +69,11 @@ def partial_corr(d: pd.DataFrame, diag: str) -> float:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
-    diag = load_diagnostics(a.root) 
+    diag = load_diagnostics(a.root)
+    diag = diag[diag["algo"] == a.algo] 
     diag = diag[~diag.run_dir.map(am.is_dirty)]
     diag["condition"] = [am.condition_label(n, x) for n, x in zip(diag.network, diag.augment)]
     conds = [c for c in ["standard", "augment", "equivariant"] if c in set(diag.condition)]
@@ -104,7 +106,7 @@ def main():
     summary = pd.DataFrame(rows) 
 
     # 2) Diagnostics vs probe on continual runs, all tasks
-    probe = am.load_tables(a.root)[["run_dir", "task_id", "probe_loss"]]
+    probe = am.load_tables(a.root, algo=a.algo)[["run_dir", "task_id", "probe_loss"]]
     cont = diag[diag.reinit == "none"].merge(probe, on=["run_dir", "task_id"], how="inner")
     runs = {c: cont[cont.condition == c].run_dir.unique() for c in conds}
 

@@ -138,7 +138,7 @@ def is_dirty(run_dir: str) -> bool:
     with open(os.path.join(run_dir, "provenance.yaml")) as f: 
         return bool(yaml.safe_load(f).get("git_dirty", True))
 
-def load_tables(root: str) -> pd.DataFrame: 
+def load_tables(root: str, algo: str = "pqn") -> pd.DataFrame: 
     """
     Per-(run, task) table with probe_loss and auc for every finished, clean run.
     """
@@ -154,6 +154,7 @@ def load_tables(root: str) -> pd.DataFrame:
     keep = set(finished) - set(dirty) - set(no_probe)
     probe = pd.concat(pd.read_csv(os.path.join(r, "probe.csv")) for r in sorted(keep))
     probe["run_dir"] = probe.run_dir.map(os.path.normpath)
+    probe = probe[probe["algo"] == algo].copy()
     auc = per_task_auc(load_eval(root))
     auc = auc[auc.run_dir.isin(keep)]
 
@@ -165,9 +166,11 @@ def load_tables(root: str) -> pd.DataFrame:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--algo", default="pqn",
+                   choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
-    df = load_tables(a.root) 
+    df = load_tables(a.root, algo=a.algo) 
     rng = np.random.default_rng(BOOT_SEED) 
     conditions = [c for c in ["standard", "augment", "equivariant"] if c in set(df.condition)]
 

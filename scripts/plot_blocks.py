@@ -68,11 +68,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--main-root", default="results/pqn_main")
     p.add_argument("--blocks-root", default="results/pqn_blocks")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
     plt.rcParams.update({"font.size": 8, "axes.labelcolor": INK, "pdf.fonttype": 42, "ps.fonttype": 42})
 
-    df = ab.load_all(a.main_root, a.blocks_root) 
+    df = ab.load_all(a.main_root, a.blocks_root, algo=a.algo) 
     rng = np.random.default_rng(am.BOOT_SEED) 
 
     # Three panels side by side, full page width, shared y-axis

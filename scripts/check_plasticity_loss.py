@@ -23,6 +23,8 @@ SOLVED = 475.0
 def main(): 
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/baseline_check")
+    p.add_argument("--algo", default="pqn",
+               choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
     ev = load_eval(a.root) 

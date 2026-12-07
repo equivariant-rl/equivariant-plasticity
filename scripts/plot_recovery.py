@@ -89,11 +89,13 @@ def iqm_band(V: np.ndarray, rng: np.random.Generator):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
     plt.rcParams.update({"font.size": 8, "axes.labelcolor": INK, "pdf.fonttype": 42, "ps.fonttype": 42})
 
     ep = load_episodes(a.root)
+    ep = ep[ep["algo"] == a.algo]
     ep = ep[~ep.run_dir.map(am.is_dirty)]
     ep["condition"] = [am.condition_label(n, x) for n, x in zip(ep.network, ep.augment)]
     conds = [c for c in STYLE if c in set(ep.condition)]

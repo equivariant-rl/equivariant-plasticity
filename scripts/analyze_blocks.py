@@ -60,7 +60,7 @@ CONTRASTS = [
     ("width 256: equivariant - standard", "width256_equivariant", "width256_standard"),
 ]
 
-def load_all(main_root: str, blocks_root: str) -> pd.DataFrame:
+def load_all(main_root: str, blocks_root: str, algo: str = 'pqn') -> pd.DataFrame:
     """
     Per-(run, task) probe table for the main grid and every block, with a block
     column ("main", or the folder name under blocks_root).
@@ -72,8 +72,8 @@ def load_all(main_root: str, blocks_root: str) -> pd.DataFrame:
     Returns: 
         pd.DataFrame: analyze_main.load_tables from both roots, plus "block".
     """
-    main = am.load_tables(main_root).assign(block="main")
-    blocks = am.load_tables(blocks_root) 
+    main = am.load_tables(main_root, algo=algo).assign(block="main")
+    blocks = am.load_tables(blocks_root, algo=algo) 
 
     # The block is the first folder under blocks_root, so a hidden-91 "standard" run
     # can never be mixed up with a main-grid "standard" run
@@ -100,15 +100,18 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--main-root", default="results/pqn_main")
     p.add_argument("--blocks-root", default="results/pqn_blocks")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
-    df = load_all(a.main_root, a.blocks_root)
+    df = load_all(a.main_root, a.blocks_root, algo=a.algo)
     rng = np.random.default_rng(am.BOOT_SEED)
 
     # Each arm: IQM of the probe outcome over continual seeds, 
     # with a 95% bootstrap CI
     rows, boots, iqms = [], {}, {}
-    for arm in ARMS: 
+    arms = [k for k in ARMS if not k.startswith("width")] if a.algo == "sac_discrete" else list(ARMS)
+    contrasts = [c for c in CONTRASTS if not c[0].startswith("width")] if a.algo == "sac_discrete" else CONTRASTS
+    for arm in arms: 
         C, R = arm_matrices(df, arm) 
         vals = am.probe_outcome(C, R) 
         iqms[arm] = am.iqm(vals) 
@@ -118,7 +121,7 @@ def main():
                      "iqm": iqms[arm], "ci_low": lo, "ci_high": hi, "p": np.nan})
 
     # Contrast between arms (x - y; negative means x loses less plasticity)
-    for name, x, y in CONTRASTS: 
+    for name, x, y in contrasts: 
         d = boots[x] - boots[y]
         lo, hi = np.percentile(d, [2.5, 97.5]) 
         rows.append({"estimate": name, "iqm": iqms[x] - iqms[y], "ci_low": lo, "ci_high": hi, 

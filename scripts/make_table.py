@@ -368,7 +368,7 @@ def main():
     tables = [("table_main", main_table(root, a.algo), True),
               ("table_diagnostics", diagnostics_table(root, a.algo), True)]
 
-    if a.algo in HPARAM_ROWS:
+    if a.algo in HPARAM_ROWS and a.algo != "sac":
         tables.append(("table_hyperparameters", hyperparameters_table(root, a.algo), False))
 
     if os.path.exists(os.path.join(blocks_root, "blocks_summary.csv")):

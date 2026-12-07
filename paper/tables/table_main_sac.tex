@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Main Discrete SAC results on CartPole (10 seeds per condition, tasks 10--19). IQM over seeds [95\% stratified bootstrap CI]. Probe: log probe loss of the continual network minus that of fresh networks (0 = no plasticity loss; lower is better). Steps: typical steps to reach a return of 475 (lower is better); contrasts are ratios. $^\dagger$Primary outcome; $p$ Holm-corrected over its two contrasts.}
+\label{tab:main_sac}
+\begin{tabular}{lccccc}
+\toprule
+Outcome & Standard & Augment & Equivariant & Equiv.\,$-$\,Std. & Equiv.\,$-$\,Aug. \\
+\midrule
+Probe plasticity loss$^\dagger$ & \begin{tabular}[t]{@{}c@{}}$0.71$ \\ {\footnotesize [$0.57$, $0.84$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.54$ \\ {\footnotesize [$0.36$, $0.74$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$1.23$ \\ {\footnotesize [$1.10$, $1.35$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.52$ ($p<0.001$) \\ {\footnotesize [$0.33$, $0.70$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.69$ ($p<0.001$) \\ {\footnotesize [$0.45$, $0.91$]}\end{tabular} \\ \addlinespace
+Plasticity gap (return) & \begin{tabular}[t]{@{}c@{}}$0.059$ \\ {\footnotesize [$-0.004$, $0.142$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.044$ \\ {\footnotesize [$-0.116$, $0.011$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.028$ \\ {\footnotesize [$-0.018$, $0.079$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.031$ ($p=0.46$) \\ {\footnotesize [$-0.128$, $0.050$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.073$ ($p=0.05$) \\ {\footnotesize [$-0.000$, $0.159$]}\end{tabular} \\ \addlinespace
+Recovery after flips (steps) & \begin{tabular}[t]{@{}c@{}}71.0k \\ {\footnotesize [62.0, 78.5]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}36.2k \\ {\footnotesize [28.1, 46.3]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}39.5k \\ {\footnotesize [34.3, 47.5]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.56 ($p<0.001$) \\ {\footnotesize [0.47, 0.70]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$1.09 ($p=0.56$) \\ {\footnotesize [0.82, 1.49]}\end{tabular} \\ \addlinespace
+Fresh-network learning (steps) & \begin{tabular}[t]{@{}c@{}}74.0k \\ {\footnotesize [69.3, 77.6]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}67.9k \\ {\footnotesize [65.6, 69.4]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}62.0k \\ {\footnotesize [59.4, 63.8]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.84 ($p<0.001$) \\ {\footnotesize [0.79, 0.90]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$\times$0.91 ($p<0.001$) \\ {\footnotesize [0.87, 0.95]}\end{tabular} \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}

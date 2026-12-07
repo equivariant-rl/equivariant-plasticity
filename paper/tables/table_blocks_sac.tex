@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Extra Discrete SAC blocks (exploratory; 5 seeds per block, no multiplicity correction). Probe plasticity loss over tasks 10--19, IQM [95\% bootstrap CI]. LayerNorm-off arms are measured against LayerNorm-off fresh networks. Matched compute: standard network with hidden size 91. Width $h$: hidden size $h$, each network measured against fresh networks of the same width and kind.}
+\label{tab:blocks_sac}
+\begin{tabular}{lcc}
+\toprule
+Arm or contrast & Seeds & Probe plasticity loss \\
+\midrule
+Standard & 10 & \begin{tabular}[t]{@{}c@{}}$0.71$ \\ {\footnotesize [$0.57$, $0.84$]}\end{tabular} \\ \addlinespace
+Equivariant & 10 & \begin{tabular}[t]{@{}c@{}}$1.23$ \\ {\footnotesize [$1.10$, $1.34$]}\end{tabular} \\ \addlinespace
+Standard + ReDo & 5 & \begin{tabular}[t]{@{}c@{}}$-0.53$ \\ {\footnotesize [$-0.67$, $-0.44$]}\end{tabular} \\ \addlinespace
+Equivariant + ReDo & 5 & \begin{tabular}[t]{@{}c@{}}$0.10$ \\ {\footnotesize [$-0.17$, $0.43$]}\end{tabular} \\ \addlinespace
+Standard, matched compute & 5 & \begin{tabular}[t]{@{}c@{}}$0.94$ \\ {\footnotesize [$0.84$, $1.07$]}\end{tabular} \\ \addlinespace
+Standard, agent reference & 10 & \begin{tabular}[t]{@{}c@{}}$-0.14$ \\ {\footnotesize [$-0.29$, $0.02$]}\end{tabular} \\ \addlinespace
+Standard, no LayerNorm & 5 & \begin{tabular}[t]{@{}c@{}}$0.08$ \\ {\footnotesize [$-0.69$, $0.69$]}\end{tabular} \\ \addlinespace
+Equivariant, no LayerNorm & 5 & \begin{tabular}[t]{@{}c@{}}$0.86$ \\ {\footnotesize [$0.37$, $1.22$]}\end{tabular} \\ \addlinespace
+\midrule
+ReDo $-$ standard &  & \begin{tabular}[t]{@{}c@{}}$-1.24$ ($p<0.001$) \\ {\footnotesize [$-1.44$, $-1.07$]}\end{tabular} \\ \addlinespace
+Equiv.\ + ReDo $-$ equiv. &  & \begin{tabular}[t]{@{}c@{}}$-1.13$ ($p<0.001$) \\ {\footnotesize [$-1.42$, $-0.78$]}\end{tabular} \\ \addlinespace
+Equiv.\ $-$ matched compute &  & \begin{tabular}[t]{@{}c@{}}$0.29$ ($p<0.001$) \\ {\footnotesize [$0.11$, $0.45$]}\end{tabular} \\ \addlinespace
+Agent $-$ network reference &  & \begin{tabular}[t]{@{}c@{}}$-0.85$ ($p<0.001$) \\ {\footnotesize [$-1.05$, $-0.64$]}\end{tabular} \\ \addlinespace
+No LayerNorm: equiv.\ $-$ std. &  & \begin{tabular}[t]{@{}c@{}}$0.78$ ($p=0.05$) \\ {\footnotesize [$-0.01$, $1.64$]}\end{tabular} \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table}

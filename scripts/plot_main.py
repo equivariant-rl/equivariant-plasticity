@@ -121,11 +121,12 @@ def direct_labels(ax, ends: list[tuple[float, float, str]], min_gap: float):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="results/pqn_main")
+    p.add_argument("--algo", default="pqn", choices=["pqn", "sac_discrete", "ppo"])
     a = p.parse_args()
 
     plt.rcParams.update({"font.size": 8, "axes.labelcolor": INK, "pdf.fonttype": 42, "ps.fonttype": 42})
 
-    df = am.load_tables(a.root) 
+    df = am.load_tables(a.root, algo=a.algo) 
     per_seed = pd.read_csv(os.path.join(a.root, "outcomes_per_seed.csv"))
     summary = pd.read_csv(os.path.join(a.root, "summary.csv"))
     rng = np.random.default_rng(am.BOOT_SEED) 
