@@ -123,8 +123,12 @@ def main():
     if has_width:
         run("scripts.plot_width", "--blocks-root", blocks_root)
     run("scripts.plot_recovery", *main_args)
-    # Cross-algorithm and multi-algorithm ablation plots are skipped in this
-    # single-algorithm SAC figure pass.
+    run("scripts.plot_algorithms", f"--{a.algo}-root", main_root)
+    for metric in ["return", "weight_norm"]:
+        run("scripts.plot_algorithms", f"--{a.algo}-root", main_root, "--metric", metric)
+    if has_blocks:
+        run("scripts.plot_ablations", f"--{a.algo}-blocks", blocks_root)
+    run("scripts.plot_recovery_algorithms", f"--{a.algo}-root", main_root)
     run("scripts.make_table", "--algo", a.algo, "--root", main_root, "--blocks-root", blocks_root,
         "--out", os.path.join(a.paper, "tables"))
 
@@ -140,6 +144,8 @@ def main():
     if has_width:
         figures.append((blocks_root, "fig_width"))
     copies = [(root, name, name + suffix(a.algo)) for root, name in figures]
+    copies.append(("results", "fig_algorithms", "fig_algorithms"))
+
     for root, name, dest in copies:
         for ext in ["pdf", "png"]:
             shutil.copy2(os.path.join(root, f"{name}.{ext}"), os.path.join(out, f"{dest}.{ext}"))
