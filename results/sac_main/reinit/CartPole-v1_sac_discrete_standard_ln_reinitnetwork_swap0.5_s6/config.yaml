@@ -1,0 +1,37 @@
+activation: relu
+algo: sac_discrete
+algo_kwargs:
+  actor_lr: 0.0001
+  alpha: 0.2
+  batch_size: 256
+  buffer_size: 100000
+  critic_lr: 0.0001
+  gamma: 0.99
+  learning_starts: 1000
+  tau: 0.005
+  updates_per_step: 1
+augment: false
+change_reward: true
+diag_every: 10000
+diag_states: 256
+env_id: CartPole-v1
+eval_episodes: 5
+hidden: 64
+intervention: null
+intervention_every: 0
+layer_norm: true
+log_every: 2000
+n_layers: 2
+n_tasks: 20
+name: ''
+network: standard
+network_actor: null
+network_critic: null
+num_envs: 8
+out_dir: results/sac_main/reinit
+redo_tau: 0.025
+reinit_per_task: network
+seed: 6
+steps_per_task: 100000
+swap_prob: 0.5
+task_seed: 0

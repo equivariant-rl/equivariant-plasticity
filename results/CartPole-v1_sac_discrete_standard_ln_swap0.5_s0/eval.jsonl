@@ -1,0 +1,11 @@
+{"global_step": 0, "task_id": 0, "returns": [9.0, 10.0, 9.0, 8.0, 10.0], "mean_return": 9.2}
+{"global_step": 10000, "task_id": 0, "returns": [128.0, 145.0, 140.0, 118.0, 133.0], "mean_return": 132.8}
+{"global_step": 20000, "task_id": 0, "returns": [172.0, 174.0, 170.0, 156.0, 166.0], "mean_return": 167.6}
+{"global_step": 30000, "task_id": 0, "returns": [145.0, 145.0, 147.0, 136.0, 145.0], "mean_return": 143.6}
+{"global_step": 40000, "task_id": 0, "returns": [134.0, 133.0, 135.0, 127.0, 133.0], "mean_return": 132.4}
+{"global_step": 50000, "task_id": 0, "returns": [137.0, 138.0, 140.0, 132.0, 137.0], "mean_return": 136.8}
+{"global_step": 60000, "task_id": 0, "returns": [135.0, 135.0, 136.0, 130.0, 136.0], "mean_return": 134.4}
+{"global_step": 70000, "task_id": 0, "returns": [133.0, 136.0, 136.0, 129.0, 135.0], "mean_return": 133.8}
+{"global_step": 80000, "task_id": 0, "returns": [143.0, 145.0, 145.0, 139.0, 144.0], "mean_return": 143.2}
+{"global_step": 90000, "task_id": 0, "returns": [137.0, 138.0, 138.0, 133.0, 138.0], "mean_return": 136.8}
+{"global_step": 100000, "task_id": 0, "returns": [145.0, 144.0, 148.0, 140.0, 145.0], "mean_return": 144.4}

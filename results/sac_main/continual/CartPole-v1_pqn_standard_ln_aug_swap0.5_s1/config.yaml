@@ -1,0 +1,36 @@
+activation: relu
+algo: pqn
+algo_kwargs:
+  epochs: 4
+  eps_decay_steps: 20000
+  eps_end: 0.05
+  gamma: 0.99
+  lam: 0.65
+  lr: 0.001
+  minibatches: 4
+  rollout_len: 32
+augment: true
+change_reward: true
+diag_every: 10000
+diag_states: 256
+env_id: CartPole-v1
+eval_episodes: 5
+hidden: 64
+intervention: null
+intervention_every: 0
+layer_norm: true
+log_every: 2000
+n_layers: 2
+n_tasks: 20
+name: ''
+network: standard
+network_actor: null
+network_critic: null
+num_envs: 8
+out_dir: results/sac_main/continual
+redo_tau: 0.025
+reinit_per_task: null
+seed: 1
+steps_per_task: 300000
+swap_prob: 0.5
+task_seed: 0

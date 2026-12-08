@@ -1,0 +1,10 @@
+git_commit: 6eaa0e47aba57d7d54a674653eedbba0ea023ded
+git_dirty: false
+python: 3.12.16
+torch: 2.15.0
+gymnasium: 1.4.0
+numpy: 2.5.5
+hostname: c3017
+slurm_job_id: '12369183'
+slurm_array_task_id: '60'
+started: '2026-12-03T13:29:49'

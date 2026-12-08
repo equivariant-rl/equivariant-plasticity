@@ -1,0 +1,10 @@
+git_commit: e908876861709cbc94cb5313b5dcd0d495d1c3de
+git_dirty: false
+python: 3.12.16
+torch: 2.15.0
+gymnasium: 1.4.0
+numpy: 2.5.5
+hostname: Melanies-MacBook-Pro.local
+slurm_job_id: null
+slurm_array_task_id: null
+started: '2026-12-06T09:07:03'
