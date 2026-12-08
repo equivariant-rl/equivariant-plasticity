@@ -259,7 +259,7 @@ def ppo_rows(agent, cfg) -> list[list[str]]:
             ["Value-loss coefficient", f"{agent.vf_coef:g}"],
             ["Value targets divided by", f"{agent.value_scale:g}"],
             ["Advantage normalization", "per minibatch" if agent.norm_adv else "none"],
-            ["Gradient-norm clip (actor and critic separately)", f"{agent.max_grad_norm:g}"]]
+            ["Gradient-norm clip (each network)", f"{agent.max_grad_norm:g}"]]
 
 def sac_rows(agent, cfg) -> list[list[str]]:
     """Discrete SAC's own hyperparameters, read from the agent so defaults are included."""
