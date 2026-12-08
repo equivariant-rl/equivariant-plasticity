@@ -3,7 +3,7 @@ algo: sac_discrete
 network: standard
 layer_norm: true
 n_tasks: 20
-steps_per_task: 100000
+steps_per_task: 300000
 swap_prob: 0.5
 num_envs: 8
 diag_every: 10000
