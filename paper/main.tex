@@ -305,16 +305,20 @@ PQN \citep{gallici2025pqn} is the value-based algorithm in this study. It runs m
 environments in parallel and learns action values from $\lambda$-returns computed over
 each short rollout, with no replay buffer and no target network; LayerNorm keeps this
 stable. Algorithm~\ref{alg:pqn} is the continual version used here. It uses the RAdam
-optimizer and LayerNorm without $\ell_2$ regularization. It bootstraps through
-truncations, which are time limits and the cuts at task boundaries, and stops only at
-terminations, so a task switch is not treated as the end of an episode. The learning
-rate is constant, and $\epsilon$ decays from 1 to 0.05 once, over the first 20k
-environment steps summed across the 8 environments, and is never reset, not even when
-the network is reinitialized; together these keep the agent the same on every task. The
-hyperparameters, listed in Appendix~\ref{app:hparams}, were chosen in pilots with the
-standard network and are shared by all three networks. With augmentation, each rollout
-sample is joined by its mirror image with the same $\lambda$-return target, which
-doubles the minibatch.
+optimizer and LayerNorm without $\ell_2$ regularization. With the equivariant network,
+the Q-values of a mirrored state are the swapped Q-values of the original state,
+$Q(gs) = P\,Q(s)$, so the greedy policy is mirror-symmetric as well. Returns stop only at
+terminations; at time limits and task switches the network bootstraps from its own
+estimate, so a task switch does not end an episode. The learning rate is constant, and
+$\epsilon$ decays from 1 to 0.05 once, over the first 20k environment steps summed across
+the 8 environments. At a task switch, a continual agent keeps its weights and optimizer
+state; a fresh-network reference gets a new Q-network and optimizer and discards the
+current rollout, while $\epsilon$ continues on its schedule. Together these keep the agent
+the same on every task. The trainability probe uses the Q-network, whose two outputs swap
+under mirroring, so it can fit the probe's targets directly. The hyperparameters, listed
+in Appendix~\ref{app:hparams}, were chosen in pilots with the standard network and are
+shared by all three networks. With augmentation, each rollout sample is joined by its
+mirror image with the same $\lambda$-return target, which doubles the minibatch.
 
 \begin{algorithm}[t]
 \caption{Continual PQN with $\lambda$-returns (after Gallici et al.)}
@@ -518,11 +522,19 @@ plasticity.
 
 \subsection{PQN: faster recovery is faster learning}
 \label{sec:pqn-recovery}
-% Figure 4. Recovery after flips: 13.1k / 10.0k / 9.7k steps; Equiv/Std x0.74 [0.67, 0.82];
-% Equiv/Aug x0.98 [0.93, 1.03]. Fresh networks: 46.2k / 32.8k / 29.8k; Equiv/Std x0.65
-% [0.57, 0.72]. Fresh networks speed up at least as much -> the advantage is learning
-% speed, present from the first task, not retained plasticity. Augmentation gets most of it.
-TODO
+After a flip, the equivariant agent re-learns faster: 9.7k steps against 13.1k for the
+standard network, a ratio of $\times 0.74$ [0.67, 0.82] (Figure~\ref{fig:recovery}a).
+Augmentation gets nearly all of this advantage: it recovers in 10.0k steps, and the
+equivariant network is $\times 0.98$ [0.93, 1.03] of that. This looks like retained
+plasticity, but fresh networks show the same speed-up or more (Figure~\ref{fig:recovery}b):
+a fresh equivariant network reaches the same criterion in 29.8k steps against 46.2k for a
+fresh standard network ($\times 0.65$ [0.57, 0.72]), and 32.8k with augmentation. Fresh
+networks start from scratch at every task and have nothing to retain, so the advantage is
+faster learning, the sample-efficiency benefit of a built-in symmetry
+\citep{vanderpol2020mdp}, not plasticity that the continual network retains. Recovery
+times below about 8,000 steps cannot be measured: ten episodes averaging a return of 475
+need about 950 steps in each of the 8 parallel environments, roughly 7,600 steps in total.
+Continual recovery comes close to this floor.
 
 \begin{figure*}[t]
     \centering
