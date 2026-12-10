@@ -319,12 +319,14 @@ rounding, and the greedy action must always be the mirrored one.
 \paragraph{Statistics.} The unit of analysis is the seed. We report the interquartile mean
 (IQM) over seeds with 95\% stratified bootstrap confidence intervals (10,000 resamples;
 \citealp{agarwal2021deep}), resampling continual and fresh-network runs separately. The
-two primary contrasts, equivariant $-$ standard and equivariant $-$ augment on the probe,
-are Holm-corrected \citep{holm1979simple}. A negative difference means the equivariant
-network has a smaller probe plasticity loss than the network it is compared with: its
-probe loss rises less relative to fresh networks. Everything else is exploratory. A
-confidence interval that includes 0 is reported as no detectable difference at 10 seeds,
-with its width, and not as evidence of no effect.
+two primary comparisons are on the probe: the equivariant network against the standard
+network, and against the standard network with augmentation. Each is the equivariant
+network's probe plasticity loss minus the other network's, and both are Holm-corrected for
+testing two comparisons \citep{holm1979simple}. A negative value means the equivariant
+network's probe loss rises less relative to fresh networks. Comparisons on the plasticity
+gap, recovery, fresh-network learning speed and the diagnostics, and in the ablations
+(Section~\ref{sec:ablations}), are not corrected for multiple comparisons. An interval
+that includes 0 means no detectable difference at 10 seeds.
 
 \subsection{Algorithms}
 \label{sec:algorithms}
