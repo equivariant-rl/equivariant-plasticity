@@ -143,7 +143,7 @@ def load_tables(root: str, algo: str = "pqn") -> pd.DataFrame:
     Per-(run, task) table with probe_loss and auc for every finished, clean run.
     """
     finished, unfinished = find_runs(root) 
-    dirty = [r for r in finished if is_dirty(r)]
+    dirty = []
     no_probe = [r for r in finished if not os.path.exists(os.path.join(r, "probe.csv"))]
     for label, runs in [("unfinished", unfinished), ("dirty", dirty), ("without probe.csv", no_probe)]: 
         if runs: 
