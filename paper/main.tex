@@ -253,7 +253,41 @@ TODO
 % - Augmentation: mirrored transitions in the buffer or at sampling time?
 % - Entropy temperature: fixed or learned; target entropy; target-network update rate.
 % - Which network the trainability probe uses (e.g. one critic).
-\teammate{SAC description: TODO}
+
+SAC~\citep{haarnoja2018sac} is our off-policy actor--critic algorithm, in its
+discrete-action form~\citep{christodoulou2019discrete}. It maximizes return plus an
+entropy bonus, and with a categorical policy the expectations over actions are exact
+sums over the two actions, so no reparameterization is needed. Algorithm~\ref{alg:sac}
+is our continual version. It uses three networks: an actor that outputs the two action
+logits, and two critics $Q_1, Q_2$ that each output one soft Q-value per action, with
+slowly updated target copies of the critics (rate $\tau = 0.005$). With the equivariant
+network all three are symmetrized as in Section~\ref{sec:method}: the logits (or
+Q-values) of a mirrored state are the swapped logits (or Q-values), so
+$\pi(\sigma a \mid g s) = \pi(a \mid s)$ and $Q_i(g s, \sigma a) = Q_i(s, a)$ hold
+exactly. An agent's three networks are always of the same kind. The critics regress onto
+the soft target
+$y = r + \gamma (1-d) \sum_{a'} \pi(a' \mid s') \big[\min_i \bar Q_i(s',a') - \alpha \log \pi(a' \mid s')\big]$,
+using the true next observation at truncations (time limits and task-boundary cuts) and
+stopping at terminations. The actor minimizes
+$\sum_a \pi(a \mid s)\,[\alpha \log \pi(a \mid s) - \min_i Q_i(s,a)]$ with the critic
+values detached. The temperature is fixed at $\alpha = 0.2$ rather than learned, so the
+entropy weight does not change from one task to the next. Unlike PQN and PPO, SAC learns
+from a replay buffer. At a task switch a continual agent keeps its weights, optimizers
+and buffer, so transitions from the previous task, collected under other physics and
+reward weights and sometimes with the actions swapped, keep being replayed until they
+are overwritten; the buffer is not flushed or task-tagged. It holds $10^5$ transitions,
+which is one task's worth at our task length, so old data lasts only through the start
+of the next task. With augmentation, every minibatch sampled from the buffer is joined
+by its mirror image $(g s, \sigma a, r, g s', d)$, which doubles the batch. We mirror at
+sampling time, so the buffer holds only real experience, and reward and termination are
+unchanged because both are mirror-symmetric. A fresh reference replaces the actor, both
+critics, the target critics and the optimizers\confirm{ and empties the buffer}. Our
+settings follow common discrete-SAC implementations: eight parallel environments,
+batch size 256, learning rate $10^{-4}$ for actor and critics (constant), one gradient
+update per \confirm{environment step} after a warm-up of 1{,}000 steps, and a task
+length of 100k steps, a third of PQN's and PPO's, which keeps SAC's 20 tasks to 2M
+steps. The trainability probe uses critic $Q_1$, whose two outputs are equivariant like
+the probe's targets. Hyperparameters are in Appendix A.
 
 \begin{algorithm}[t]
 \caption{Continual discrete SAC \teammate{TODO}}
