@@ -74,8 +74,28 @@
 % - [SAC / PPO: one sentence each.]
 % - Takeaway (across all three algorithms): TODO once SAC and PPO results are in.
 %   PQN: equivariance speeds learning; it does not preserve plasticity.
-TODO
+Neural networks trained on a sequence of tasks can lose plasticity: the ability of a
+network to keep learning new tasks. We ask whether building task symmetry into the network
+protects against plasticity loss. On a sequence of 20 CartPole tasks that change the physics
+of the environment, the reward, and, on some tasks, which action pushes in which direction,
+we compare a standard network, the same network trained with mirror-image data augmentation,
+and a mirror-equivariant network, across three algorithms: PQN, discrete SAC, and PPO
+(10 seeds each). Our primary outcome is a trainability probe that measures how much worse a
+continually trained network fits a fresh target than a newly initialized one. The probe
+finds plasticity loss in all three algorithms, while in PQN the evaluation return stays at
+its ceiling. The effect of equivariance depends on the algorithm (95\% confidence intervals
+in brackets): none is detectable in PQN (equivariant minus standard $0.00$ [$-0.19$, $0.20$]),
+the equivariant network loses more in SAC ($+0.52$ [$0.33$, $0.70$], with shorter tasks), and
+less in PPO ($-0.18$ [$-0.29$, $-0.04$], one contrast). In all three, equivariant agents
+re-learn faster after the actions are swapped; however, fresh equivariant networks learn
+faster as well, indicating that this is faster learning, not retained plasticity. Built-in
+symmetry speeds learning, but on its own it is not a reliable defense against plasticity
+loss.
 \end{abstract}
+
+\begin{links}
+    \link{Code}{https://github.com/equivariant-rl/equivariant-plasticity}
+\end{links}
 
 %% ===========================================================================
 \section{Introduction}
@@ -327,7 +347,7 @@ Appendix A.
 TODO
 
 Code, configs, and the scripts that regenerate every figure and table:
-\url{TODO: repository URL or "submitted as a zip"}.
+\url{https://github.com/equivariant-rl/equivariant-plasticity}.
 
 \subsection{PQN: equivariance does not prevent plasticity loss}
 \label{sec:pqn-results}
