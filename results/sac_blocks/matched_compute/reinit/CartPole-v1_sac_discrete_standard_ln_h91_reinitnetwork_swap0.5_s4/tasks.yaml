@@ -37,7 +37,7 @@ tasks:
     gravity: 13.18618356398413
     masscart: 1.0
     masspole: 0.05310123988690622
-    length: 0.6874424719036207
+    length: 0.6874424719036206
     force_mag: 8.002742799707681
   reward_weights:
     w_x: 0.8631789223498866
@@ -60,7 +60,7 @@ tasks:
     masscart: 1.0
     masspole: 0.09943268637787814
     length: 0.996139620215632
-    force_mag: 14.782499948066373
+    force_mag: 14.782499948066372
   reward_weights:
     w_x: 0.6855419844806947
     w_theta: 0.6504592762678163
@@ -102,7 +102,7 @@ tasks:
   params:
     gravity: 7.313623926284564
     masscart: 1.0
-    masspole: 0.22227626418737667
+    masspole: 0.22227626418737662
     length: 0.7444240731036714
     force_mag: 8.400936508957317
   reward_weights:
@@ -122,7 +122,7 @@ tasks:
   swap_actions: false
 - task_id: 11
   params:
-    gravity: 9.337444456383587
+    gravity: 9.337444456383585
     masscart: 1.0
     masspole: 0.07135808361162559
     length: 0.2835167922280068
@@ -146,7 +146,7 @@ tasks:
   params:
     gravity: 9.595905617813349
     masscart: 1.0
-    masspole: 0.27655772284758834
+    masspole: 0.2765577228475883
     length: 0.499927788766304
     force_mag: 9.679341918288573
   reward_weights:

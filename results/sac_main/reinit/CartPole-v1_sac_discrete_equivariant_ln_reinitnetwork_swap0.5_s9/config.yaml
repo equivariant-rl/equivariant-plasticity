@@ -32,6 +32,6 @@ out_dir: results/sac_main/reinit
 redo_tau: 0.025
 reinit_per_task: network
 seed: 9
-steps_per_task: 100000
+steps_per_task: 300000
 swap_prob: 0.5
 task_seed: 0
