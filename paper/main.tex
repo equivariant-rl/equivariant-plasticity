@@ -672,10 +672,18 @@ change the algorithm after seeing the results.
 
 \subsection{Across algorithms}
 \label{sec:across}
-% One figure and one table comparing the three algorithms on the same outcomes.
-% Does every algorithm lose plasticity? Does equivariance help in any of them?
-% Is the learning-speed effect (recovery and fresh-network learning) shared?
-\teammate{Cross-algorithm comparison: TODO}
+Across all three algorithms (Figure~\ref{fig:across}; Tables~\ref{tab:main},
+\ref{tab:main_sac} and~\ref{tab:main_ppo}), the standard network loses plasticity on
+the probe: its loss is 0.82 (PQN), 0.71 (SAC) and 0.76 (PPO), so after continual
+training it fits the probe with 2.0 to 2.3 times the loss of a fresh network. After a
+task switch that swaps the action labels, the equivariant agent also recovers faster in
+all three, by a factor of 0.56 to 0.74, and fresh equivariant networks learn faster, by
+a factor of 0.65 to 0.84, so the built-in symmetry speeds up learning in all three
+algorithm families. The effect on plasticity loss differs: none detectable in PQN, more
+loss in SAC, and less in PPO. The PPO difference rests on one contrast (augmentation is
+missing for PPO), and the SAC result comes from shorter tasks (100k steps per task), so
+the effect is read as depending on the algorithm rather than as a general property of
+equivariance.
 
 \begin{figure*}[t]
     \centering
