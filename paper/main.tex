@@ -12,6 +12,7 @@
 
 \documentclass[letterpaper]{article}
 \usepackage{aaai2026}          % camera-ready (authors shown)
+\nocopyright                   % course report: not published by AAAI
 \usepackage{times}
 \usepackage{helvet}
 \usepackage{courier}
@@ -115,7 +116,44 @@ loss.
 %      scratch (fresh-network control).
 %   4. Validation: ReDo removes the measured loss, so the probe detects a known fix.
 %   5. [SAC / PPO: whether the PQN picture holds across algorithm families.]
-TODO
+A network trained on one task after another gradually loses the ability to learn the next
+one. This \emph{plasticity loss} has been observed in supervised continual learning and in
+deep reinforcement learning
+\citep{dohare2024loss,lyle2023understanding,abbas2023loss,nikishin2022primacy}. Most
+interventions are on the weights during training: resets \citep{nikishin2022primacy},
+recycling dormant neurons (ReDo; \citealp{sokar2023dormant}) or shrink-and-perturb
+\citep{ash2020warm}. Each adds a schedule or a hyperparameter.
+
+We ask whether building symmetry into the architecture alone can help. Many control tasks
+have a symmetry: in CartPole, the mirror image of a state calls for the mirror image of the
+action. An equivariant network follows this for any weights, so it does not have to learn
+the symmetry. On each new task, learning what to do in a state also fixes what to do in its
+mirror image. Equivariance is known to make reinforcement learning more sample-efficient
+\citep{vanderpol2020mdp,wang2022so2}. To our knowledge, whether equivariance also slows
+plasticity loss has not been tested.
+
+We found that return is a weak measure of plasticity in this setting. In our task sequence,
+the greedy evaluation return of PQN stays at its 500-step ceiling on every task, while a
+direct test of trainability shows the continual network getting steadily worse
+(Figure~\ref{fig:headline}). We therefore use a trainability probe as the primary outcome,
+fixed in an analysis plan before the main experiments ran.
+
+We run the same comparison in three algorithms: PQN \citep{gallici2025pqn}, value-based
+with no replay buffer; discrete SAC \citep{christodoulou2019sac}, off-policy with a
+maximum-entropy actor and critics; and PPO \citep{schulman2017ppo}, on-policy. Our
+contributions are:
+\begin{itemize}
+    \item A controlled comparison of a standard network, the same network with mirror
+    augmentation, and an exactly equivariant network with the same parameters, with
+    matched-compute, reference and LayerNorm controls.
+    \item A result that depends on the algorithm: no detectable effect of equivariance on
+    plasticity loss in PQN, with intervals that rule out large effects; more loss in
+    discrete SAC; less in PPO.
+    \item A decomposition of the faster recovery after an action swap: fresh equivariant
+    networks show the same speed-up, so it is faster learning, rather than retained
+    plasticity.
+    \item A check of the measure: ReDo removes the loss the probe measures in PQN and SAC.
+\end{itemize}
 
 \begin{figure}[t]
     \centering

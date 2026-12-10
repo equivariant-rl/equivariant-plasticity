@@ -1,0 +1,40 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Discrete SAC hyperparameters, shared by every condition and seed of the main grid (60 runs). Read from the runs' saved configurations and the agent they build, so defaults the configuration file leaves out are included.}
+\label{tab:hyperparameters_sac}
+\begin{tabular}{lc}
+\toprule
+Setting & Value \\
+\midrule
+Optimizer (actor and critics) & Adam \\ \addlinespace
+Actor learning rate (constant) & 0.0001 \\ \addlinespace
+Critic learning rate (constant) & 0.0001 \\ \addlinespace
+Discount $\gamma$ & 0.99 \\ \addlinespace
+Entropy coefficient $\alpha$ (fixed) & 0.2 \\ \addlinespace
+Target-critic update $\tau$ & 0.005 \\ \addlinespace
+Replay buffer & 100,000 transitions \\ \addlinespace
+Batch size & 256 \\ \addlinespace
+Updates start after & 1,000 transitions \\ \addlinespace
+Parallel environments & 8 \\ \addlinespace
+Gradient updates per step of all environments & 1 \\ \addlinespace
+\midrule
+Hidden layers $\times$ width & 2 $\times$ 64 \\ \addlinespace
+LayerNorm & yes \\ \addlinespace
+Activation & ReLU \\ \addlinespace
+\midrule
+Tasks & 20 \\ \addlinespace
+Steps per task (all environments) & 100,000 \\ \addlinespace
+Action-swap probability per task & 0.5 \\ \addlinespace
+Reward shaping varied per task & yes \\ \addlinespace
+Task-sequence seed & 0 \\ \addlinespace
+\midrule
+Diagnostics and eval every & 10,000 steps \\ \addlinespace
+Greedy eval episodes & 5 \\ \addlinespace
+Diagnostic reference states & 256 + mirror images \\ \addlinespace
+Seeds & 0--9 \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table}
+
