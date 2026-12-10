@@ -291,14 +291,20 @@ TODO
 \label{sec:algorithms}
 
 \subsubsection{PQN (Angie McGraw).}
-% - PQN (Gallici et al.): parallel Q-learning without replay or target network,
-%   LayerNorm, lambda-returns. Algorithm 1 is our continual version.
-% - Differences from Gallici et al.: bootstrapping through truncations (time limits and
-%   task-boundary cuts), not terminations; constant learning rate; epsilon decays
-%   1 -> 0.05 over the first 20k environment steps only, never reset at a task switch;
-%   no reward scaling; our own hyperparameters (Appendix A); augmentation adds mirrored
-%   transitions with the same lambda-return targets, doubling the minibatch.
-TODO
+PQN \citep{gallici2025pqn} is the value-based algorithm in this study. It runs many
+environments in parallel and learns action values from $\lambda$-returns computed over
+each short rollout, with no replay buffer and no target network; LayerNorm keeps this
+stable. Algorithm~\ref{alg:pqn} is the continual version used here. It uses the RAdam
+optimizer and LayerNorm without $\ell_2$ regularization. It bootstraps through
+truncations, which are time limits and the cuts at task boundaries, and stops only at
+terminations, so a task switch is not treated as the end of an episode. The learning
+rate is constant, and $\epsilon$ decays from 1 to 0.05 once, over the first 20k
+environment steps summed across the 8 environments, and is never reset, not even when
+the network is reinitialized; together these keep the agent the same on every task. The
+hyperparameters, listed in Appendix~\ref{app:hparams}, were chosen in pilots with the
+standard network and are shared by all three networks. With augmentation, each rollout
+sample is joined by its mirror image with the same $\lambda$-return target, which
+doubles the minibatch.
 
 \begin{algorithm}[t]
 \caption{Continual PQN with $\lambda$-returns (after Gallici et al.)}
