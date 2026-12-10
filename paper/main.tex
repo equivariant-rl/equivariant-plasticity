@@ -285,20 +285,40 @@ Push force       & 10 N        & $\times$0.7--1.5 & 7--15 N \\
 % - Diagnostics: srank, dormant fraction, weight norm.
 % - Statistics: IQM over seeds, 10k stratified bootstrap, Holm over the two primary
 %   contrasts only; everything else exploratory.
-TODO
+% TODO: probe definition (state "natural log"), recovery after flips, fresh-network
+% learning speed, diagnostics, statistics.
+
+The \emph{plasticity gap} compares how much return a continual network receives while
+learning a task with what fresh networks receive on the same task. For each task, the
+area under the return curve is the mean greedy evaluation return over the task. The gap
+is $1 - \mathrm{AUC}_{\text{continual}} / \mathrm{AUC}_{\text{fresh}}$, where
+$\mathrm{AUC}_{\text{fresh}}$ is the mean over fresh networks of the same kind; it is
+averaged over tasks 10--19. A positive gap means the continual network learned the task
+worse than a fresh one; a negative gap means the continual network received more reward
+than a fresh one.
 
 \subsection{Algorithms}
 \label{sec:algorithms}
 
 \subsubsection{PQN (Angie McGraw).}
-% - PQN (Gallici et al.): parallel Q-learning without replay or target network,
-%   LayerNorm, lambda-returns. Algorithm 1 is our continual version.
-% - Differences from Gallici et al.: bootstrapping through truncations (time limits and
-%   task-boundary cuts), not terminations; constant learning rate; epsilon decays
-%   1 -> 0.05 over the first 20k environment steps only, never reset at a task switch;
-%   no reward scaling; our own hyperparameters (Appendix A); augmentation adds mirrored
-%   transitions with the same lambda-return targets, doubling the minibatch.
-TODO
+PQN \citep{gallici2025pqn} is the value-based algorithm in this study. It runs many
+environments in parallel and learns action values from $\lambda$-returns computed over
+each short rollout, with no replay buffer and no target network; LayerNorm keeps this
+stable. Algorithm~\ref{alg:pqn} is the continual version used here. It uses the RAdam
+optimizer and LayerNorm without $\ell_2$ regularization. With the equivariant network,
+the Q-values of a mirrored state are the swapped Q-values of the original state,
+$Q(gs) = P\,Q(s)$, so the greedy policy is mirror-symmetric as well. Returns stop only at
+terminations; at time limits and task switches the network bootstraps from its own
+estimate, so a task switch does not end an episode. The learning rate is constant, and
+$\epsilon$ decays from 1 to 0.05 once, over the first 20k environment steps summed across
+the 8 environments. At a task switch, a continual agent keeps its weights and optimizer
+state; a fresh-network reference gets a new Q-network and optimizer and discards the
+current rollout, while $\epsilon$ continues on its schedule. Together these keep the agent
+the same on every task. The trainability probe uses the Q-network, whose two outputs swap
+under mirroring, so it can fit the probe's targets directly. The hyperparameters, listed
+in Appendix~\ref{app:hparams}, were chosen in pilots with the standard network and are
+shared by all three networks. With augmentation, each rollout sample is joined by its
+mirror image with the same $\lambda$-return target, which doubles the minibatch.
 
 \begin{algorithm}[t]
 \caption{Continual PQN with $\lambda$-returns (after Gallici et al.)}
@@ -470,11 +490,25 @@ Code, configs, and the scripts that regenerate every figure and table:
 
 \subsection{PQN: equivariance does not prevent plasticity loss}
 \label{sec:pqn-results}
-% Table 1 row 1 and Figure 3. Probe: Std 0.82, Aug 0.88, Equiv 0.83.
-% Equiv - Std 0.00 [-0.19, 0.20] (p = 1.00); Equiv - Aug -0.05 [-0.25, 0.15] (p = 1.00).
-% Gap row favours equivariance, but it is confounded by the reference's learning speed
-% (next subsection); say this before the reader draws the wrong conclusion.
-TODO
+All three PQN networks lose plasticity, and by the same amount (Table~\ref{tab:main},
+Figure~\ref{fig:probe}). On the probe, continual networks fit the targets about
+$e^{0.82} \approx 2.3$ times worse than fresh ones: 0.82 [0.70, 0.91] for the standard
+network, 0.88 [0.77, 0.97] with augmentation, and 0.83 [0.65, 0.99] for the equivariant
+network. The loss grows over the sequence in every condition (Figure~\ref{fig:headline}b).
+Neither primary contrast is detectable: equivariant $-$ standard is 0.00 [$-0.19$, 0.20]
+and equivariant $-$ augment $-0.05$ [$-0.25$, 0.15] (both $p = 1.00$ after Holm
+correction). At 10 seeds this rules out equivariance reducing or increasing the loss by
+more than about 0.2 on the log scale, a quarter of the loss itself.
+
+The return-based plasticity gap seems to show the equivariant network losing more
+($+0.071$ [0.063, 0.081]), but it should not be read as extra plasticity loss. The gap is
+negative in every condition: continual agents receive more return over a task than fresh
+ones, because they start from a policy that is known to work. Fresh equivariant networks
+learn faster (Section~\ref{sec:pqn-recovery}), so they receive more return on each task.
+Because the gap compares the continual network's return with the fresh network's, a fresh
+network that receives more brings the continual network's gap closer to zero. The
+difference in the gap reflects how fast fresh networks learn, not the continual network's
+plasticity.
 
 \input{tables/table_main}
 
@@ -487,11 +521,20 @@ TODO
 \end{figure*}
 
 \subsection{PQN: faster recovery is faster learning}
-% Figure 4. Recovery after flips: 13.1k / 10.0k / 9.7k steps; Equiv/Std x0.74 [0.67, 0.82];
-% Equiv/Aug x0.98 [0.93, 1.03]. Fresh networks: 46.2k / 32.8k / 29.8k; Equiv/Std x0.65
-% [0.57, 0.72]. Fresh networks speed up at least as much -> the advantage is learning
-% speed, present from the first task, not retained plasticity. Augmentation gets most of it.
-TODO
+\label{sec:pqn-recovery}
+After a flip, the equivariant agent re-learns faster: 9.7k steps against 13.1k for the
+standard network, a ratio of $\times 0.74$ [0.67, 0.82] (Figure~\ref{fig:recovery}a).
+Augmentation gets nearly all of this advantage: it recovers in 10.0k steps, and the
+equivariant network is $\times 0.98$ [0.93, 1.03] of that. This looks like retained
+plasticity, but fresh networks show the same speed-up or more (Figure~\ref{fig:recovery}b):
+a fresh equivariant network reaches the same criterion in 29.8k steps against 46.2k for a
+fresh standard network ($\times 0.65$ [0.57, 0.72]), and 32.8k with augmentation. Fresh
+networks start from scratch at every task and have nothing to retain, so the advantage is
+faster learning, the sample-efficiency benefit of a built-in symmetry
+\citep{vanderpol2020mdp}, not plasticity that the continual network retains. Recovery
+times below about 8,000 steps cannot be measured: ten episodes averaging a return of 475
+need about 950 steps in each of the 8 parallel environments, roughly 7,600 steps in total.
+Continual recovery comes close to this floor.
 
 \begin{figure*}[t]
     \centering
@@ -732,6 +775,7 @@ TODO
 \input{tables/table_hyperparameters}
 \algtable{table_hyperparameters_sac}{Discrete SAC hyperparameters}
 \algtable{table_hyperparameters_ppo}{PPO hyperparameters}
+\input{tables/table_tasks}
 % TODO: seeding scheme (reinit seed = seed + 1000 * task); deliberate differences from
 % purejaxql.
 

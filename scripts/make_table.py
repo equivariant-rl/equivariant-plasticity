@@ -39,6 +39,7 @@ from dataclasses import asdict
 import numpy as np
 import pandas as pd
 from PIL import Image, ImageOps
+import yaml
 
 from src.algorithms import make_algorithm
 from src.analysis.load import find_runs
@@ -329,6 +330,72 @@ def hyperparameters_table(root: str, algo: str = "pqn") -> str:
                "so defaults the configuration file leaves out are included.")
     return table(rows, ["Value"], "Setting", caption, "tab:hyperparameters" + suffix(algo), wide=False)
 
+def tasks_table(root: str) -> str:
+    """
+    Builds the table of the task sequence from the tasks.yaml every run saves, so it shows the
+    tasks the runs actually trained on. Stops if two runs under root saw different tasks.
+
+    Args:
+        root (str): the main grid's results folder.
+
+    Returns:
+        str: the LaTeX table.
+    """
+    runs = [r for r in find_runs(root)[0] if os.path.exists(os.path.join(r, "tasks.yaml"))]
+    if not runs:
+        raise ValueError(f"no run under {root} saved a tasks.yaml")
+    sequences = []
+    for r in runs:
+        with open(os.path.join(r, "tasks.yaml")) as f:
+            sequences.append(yaml.safe_load(f)["tasks"])
+    # Runs on different machines can differ in the last digit, so compare after rounding
+    rounded = lambda seq: [(t["swap_actions"], {k: round(v, 9) for k, v in t["params"].items()},
+                            {k: round(v, 9) for k, v in t["reward_weights"].items()}) for t in seq]
+    if any(rounded(seq) != rounded(sequences[0]) for seq in sequences):
+        raise ValueError(f"runs under {root} trained on different tasks; one table cannot describe them all")
+    tasks = sequences[0]
+
+    rows = []
+    for t in tasks:
+        p, w = t["params"], t["reward_weights"]
+        rows.append([f"{t['task_id']}", f"{p['gravity']:.2f}", f"{p['masspole']:.3f}", f"{p['length']:.3f}",
+                     f"{p['force_mag']:.2f}", f"{w.get('w_x', 0.0):.2f}", f"{w.get('w_theta', 0.0):.2f}",
+                     "yes" if t["swap_actions"] else ""])
+    swaps = [t["swap_actions"] for t in tasks]
+    flips = [k for k in range(1, len(tasks)) if swaps[k] != swaps[k - 1]]
+    window = sum(k >= 10 for k in flips)
+    caption = (f"The {len(tasks)} tasks, read from the tasks file saved by each of the {len(runs)} runs "
+               "(all identical). Gravity $g$ in m/s$^2$, pole mass $m$ in kg, pole half-length $\\ell$ in m, "
+               "push force $F$ in N; cart mass 1 kg throughout. $w_x, w_\\theta$: reward weights. "
+               "Swapped: the two actions are exchanged. Switching into or out of a swapped task is a flip: "
+               f"{len(flips)} flips, {window} of them in tasks 10--19.")
+    header = ["$g$", "$m$", "$\\ell$", "$F$", "$w_x$", "$w_\\theta$", "Swapped"]
+    return compact_table(rows, header, "Task", caption, "tab:task_list")
+
+
+def compact_table(rows: list[list[str]], header: list[str], first: str, caption: str, label: str) -> str:
+    """
+    A one-column booktabs table with one-line rows (no extra space between them), for
+    long lists such as the task sequence.
+
+    Args:
+        rows (list): one list of cell strings per row.
+        header (list): column headers after the first.
+        first (str): header of the first column.
+        caption (str): table caption.
+        label (str): LaTeX label.
+
+    Returns:
+        str: the LaTeX source.
+    """
+    lines = ["\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",
+             f"\\caption{{{caption}}}", f"\\label{{{label}}}",
+             "\\begin{tabular}{r" + "r" * (len(header) - 1) + "c}", "\\toprule",
+             " & ".join([first] + header) + " \\\\", "\\midrule"]
+    lines += [" & ".join(row) + " \\\\" for row in rows]
+    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    return "\n".join(lines) + "\n"
+
 def render_png(tex: str, wide: bool, png_path: str, dpi: int = 300) -> None:
     """
     Renders one table to a tightly cropped PNG: compiles it alone on a page as
@@ -390,6 +457,10 @@ def main():
 
     if a.algo in HPARAM_ROWS and a.algo != "sac":
         tables.append(("table_hyperparameters", hyperparameters_table(root, a.algo), False))
+
+    # The task sequence is shared by every algorithm, so it is written once, from PQN's runs
+    if a.algo == "pqn":
+        tables.append(("table_tasks", tasks_table(root), False))
 
     if os.path.exists(os.path.join(blocks_root, "blocks_summary.csv")):
         tables.append(("table_blocks", blocks_table(blocks_root, a.algo), False))

@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{The 20 tasks, read from the tasks file saved by each of the 60 runs (all identical). Gravity $g$ in m/s$^2$, pole mass $m$ in kg, pole half-length $\ell$ in m, push force $F$ in N; cart mass 1 kg throughout. $w_x, w_\theta$: reward weights. Swapped: the two actions are exchanged. Switching into or out of a swapped task is a flip: 9 flips, 5 of them in tasks 10--19.}
+\label{tab:task_list}
+\begin{tabular}{rrrrrrrc}
+\toprule
+Task & $g$ & $m$ & $\ell$ & $F$ & $w_x$ & $w_\theta$ & Swapped \\
+\midrule
+0 & 9.80 & 0.100 & 0.500 & 10.00 & 0.00 & 0.00 &  \\
+1 & 11.15 & 0.081 & 0.265 & 7.09 & 0.81 & 0.91 &  \\
+2 & 10.89 & 0.185 & 0.531 & 14.28 & 0.82 & 0.00 &  \\
+3 & 13.19 & 0.053 & 0.687 & 8.00 & 0.86 & 0.54 &  \\
+4 & 8.62 & 0.107 & 0.260 & 7.70 & 0.67 & 0.65 &  \\
+5 & 10.97 & 0.099 & 0.996 & 14.78 & 0.69 & 0.65 & yes \\
+6 & 11.59 & 0.100 & 0.301 & 12.13 & 0.53 & 0.31 & yes \\
+7 & 9.93 & 0.246 & 0.913 & 9.19 & 0.57 & 0.32 &  \\
+8 & 10.79 & 0.092 & 0.430 & 13.80 & 0.23 & 0.62 & yes \\
+9 & 7.31 & 0.222 & 0.744 & 8.40 & 0.88 & 0.06 &  \\
+10 & 8.86 & 0.065 & 0.467 & 12.84 & 0.23 & 0.05 &  \\
+11 & 9.34 & 0.071 & 0.284 & 10.89 & 0.30 & 0.67 & yes \\
+12 & 7.99 & 0.270 & 0.415 & 7.59 & 0.63 & 0.93 & yes \\
+13 & 9.60 & 0.277 & 0.500 & 9.68 & 0.62 & 1.00 & yes \\
+14 & 14.14 & 0.114 & 0.715 & 10.23 & 0.53 & 0.79 &  \\
+15 & 9.41 & 0.186 & 0.670 & 14.24 & 0.11 & 0.73 &  \\
+16 & 13.91 & 0.283 & 0.255 & 13.52 & 0.98 & 0.96 & yes \\
+17 & 7.68 & 0.286 & 0.858 & 13.10 & 0.48 & 0.23 &  \\
+18 & 12.64 & 0.262 & 0.362 & 10.56 & 0.44 & 0.93 & yes \\
+19 & 7.08 & 0.186 & 0.586 & 7.15 & 0.72 & 0.02 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
