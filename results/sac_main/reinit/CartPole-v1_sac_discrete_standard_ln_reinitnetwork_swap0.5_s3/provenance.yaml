@@ -4,7 +4,7 @@ python: 3.12.16
 torch: 2.15.0
 gymnasium: 1.4.0
 numpy: 2.5.5
-hostname: c3011
-slurm_job_id: '12496041'
-slurm_array_task_id: '20'
-started: '2026-12-08T08:33:49'
+hostname: c0594
+slurm_job_id: '12568380'
+slurm_array_task_id: null
+started: '2026-12-10T11:48:15'
