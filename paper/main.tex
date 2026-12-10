@@ -191,22 +191,33 @@ TODO
 %% ===========================================================================
 \section{Related Work}
 \label{sec:related}
-% - Plasticity loss: Lyle et al. 2023, 2024; Abbas et al. 2023; Dohare et al. 2024;
-%   Nikishin et al. 2022. Diagnostics: dormant neurons (Sokar et al. 2023), srank
-%   (Kumar et al. 2021), weight norm; rank diagnostics in Wang et al. 2026 (preprint).
-% - Other methods that could apply, and why we didn't use them:
-%   * Resets / ReDo / shrink-and-perturb / L2-to-init: interventions that fix plasticity
-%     loss; we ask whether architecture alone prevents it. ReDo used as a positive control.
-%   * Other equivariant architectures (weight-tied layers, steerable / group-conv nets,
-%     EMLP): symmetrization is exact for any base network, keeps the parameter count
-%     identical, and isolates "equivariance" from "different architecture". Weight-tied
-%     version left as future work.
-%   * Augmentation alone: included as a condition, since it is the obvious cheaper option.
-% - Equivariant RL: van der Pol et al. 2020; Mondal et al.; Wang et al. (equivariant Q).
-% - Closest work, and how we differ: Ma et al. 2024, COVERS, Ziyin (parameter
-%   symmetries), Bonicelli. None compares exact equivariance with augmentation against
-%   plasticity loss.
-TODO
+\paragraph{Plasticity loss.} Networks trained continually lose the ability to learn
+\citep{dohare2024loss,abbas2023loss}, and deep RL agents can overfit early experience
+\citep{nikishin2022primacy}. Proposed causes include growing weight norm, dormant neurons
+\citep{sokar2023dormant}, collapse of the feature rank \citep{kumar2021implicit} and
+changes in the loss landscape \citep{lyle2023understanding,lyle2024disentangling}. We use
+the first three as diagnostics. Known fixes mostly act on the weights: resets
+\citep{nikishin2022primacy}, ReDo, which reinitializes dormant neurons
+\citep{sokar2023dormant}, shrink-and-perturb \citep{ash2020warm}, regularization toward the
+initial weights \citep{kumar2023maintaining}, and LayerNorm \citep{lyle2024disentangling}.
+Our study does not compare these fixes; it asks whether the architecture alone prevents
+plasticity loss. ReDo serves as a positive control for the probe.
+
+\paragraph{Equivariance in RL.} Building symmetries into the policy or value network
+improves sample efficiency \citep{vanderpol2020mdp,mondal2020group,wang2022so2}. Exact
+equivariance can be obtained with group convolutions \citep{cohen2016group} or general
+equivariant layers \citep{finzi2021practical}. It can also be obtained, as here, by
+averaging a network's output over the group, known as symmetrization. We use
+symmetrization because it is exact for any base network and keeps the parameter count
+identical to the standard network. A weight-tied equivariant layer is left for future
+work.
+
+\paragraph{Augmentation and plasticity.} Data augmentation teaches a symmetry without
+changing the network \citep{laskin2020rad}. In visual RL, data augmentation has been found
+to help maintain plasticity \citep{ma2024revisiting}. We include it as a condition, so that
+an effect of the architecture can be separated from an effect of training on mirrored
+data. To our knowledge, no prior work compares exact equivariance with augmentation as a
+defense against plasticity loss.
 
 %% ===========================================================================
 \section{Project Description}
