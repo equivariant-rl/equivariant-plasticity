@@ -277,25 +277,54 @@ Push force       & 10 N        & $\times$0.7--1.5 & 7--15 N \\
 \end{table}
 
 \subsection{Measuring plasticity}
-% - Primary: trainability probe. At the end of each task, train a copy of the network
-%   on a fixed regression target; probe loss relative to fresh networks, log scale,
-%   averaged over tasks 10-19. Pre-registered in docs/pqn/analysis_plan.md.
-% - Secondary: plasticity gap (return), recovery time after flips (steps until
-%   10 consecutive episodes average >= 475), fresh-network learning speed.
-% - Diagnostics: srank, dormant fraction, weight norm.
-% - Statistics: IQM over seeds, 10k stratified bootstrap, Holm over the two primary
-%   contrasts only; everything else exploratory.
-% TODO: probe definition (state "natural log"), recovery after flips, fresh-network
-% learning speed, diagnostics, statistics.
+\paragraph{Trainability probe (primary outcome).} After each task we copy the network,
+attach a new Adam optimizer (learning rate $10^{-3}$), and train the copy for 2,000 steps
+(batch 256) to regress a fixed random target on a fixed set of 1,024 CartPole states and
+their mirror images; the final mean squared error is the probe loss. The targets are the
+outputs of a randomly initialized standard network, symmetrized as above, so every
+condition, the equivariant one included, can represent them exactly, and every run has
+identical targets, states and minibatch order. The probe plasticity loss of a continual
+run is the natural log of its probe loss minus the mean natural log of the probe losses of
+fresh networks of the same condition, averaged over tasks 10--19. A value of 0 means no
+loss; a value of 0.7 means the continual network fits the targets about
+$e^{0.7} \approx 2$ times worse. The probe uses the Q-network in PQN, the first critic in
+SAC, and the actor in PPO.
 
-The \emph{plasticity gap} compares how much return a continual network receives while
-learning a task with what fresh networks receive on the same task. For each task, the
-area under the return curve is the mean greedy evaluation return over the task. The gap
-is $1 - \mathrm{AUC}_{\text{continual}} / \mathrm{AUC}_{\text{fresh}}$, where
-$\mathrm{AUC}_{\text{fresh}}$ is the mean over fresh networks of the same kind; it is
-averaged over tasks 10--19. A positive gap means the continual network learned the task
+\paragraph{Plasticity gap.} The \emph{plasticity gap} compares how much return a continual
+network receives while learning a task with what fresh networks receive on the same task.
+For each task, the area under the return curve is the mean greedy evaluation return over
+the task. The gap is $1 - \mathrm{AUC}_{\text{continual}} / \mathrm{AUC}_{\text{fresh}}$,
+where $\mathrm{AUC}_{\text{fresh}}$ is the mean over fresh networks of the same kind; it
+is averaged over tasks 10--19. A positive gap means the continual network learned the task
 worse than a fresh one; a negative gap means the continual network received more reward
 than a fresh one.
+
+\paragraph{Recovery.} \emph{Recovery after flips} is the number of steps after a flip
+until 10 consecutive training episodes average a return of at least 475 (of 500), averaged
+on the log scale over the flips in tasks 10--19. Since fresh networks may also learn
+faster, we report the matching \emph{fresh-network learning speed}: the same measure for
+fresh networks, over all switches in tasks 10--19. If an agent never reaches an average of
+475 over 10 consecutive episodes before the task ends, the recovery time is set to the
+full task length.
+
+\paragraph{Diagnostics.} We record the effective rank (srank; \citealp{kumar2021implicit}),
+the number of singular directions holding 99\% of a layer's features; the dormant fraction
+\citep{sokar2023dormant}, the share of neurons whose mean activation is at most 0.025 of
+the layer average; and the weight norm, the $\ell_2$ norm of all parameters, and report
+their values at the end of task 19. As a check on the implementation, we mirror each
+reference state at the end of every task and compare each equivariant network's outputs
+with its swapped outputs for the original state; they must agree to within float32
+rounding, and the greedy action must always be the mirrored one.
+
+\paragraph{Statistics.} The unit of analysis is the seed. We report the interquartile mean
+(IQM) over seeds with 95\% stratified bootstrap confidence intervals (10,000 resamples;
+\citealp{agarwal2021deep}), resampling continual and fresh-network runs separately. The
+two primary contrasts, equivariant $-$ standard and equivariant $-$ augment on the probe,
+are Holm-corrected \citep{holm1979simple}. A negative difference means the equivariant
+network has a smaller probe plasticity loss than the network it is compared with: its
+probe loss rises less relative to fresh networks. Everything else is exploratory. A
+confidence interval that includes 0 is reported as no detectable difference at 10 seeds,
+with its width, and not as evidence of no effect.
 
 \subsection{Algorithms}
 \label{sec:algorithms}
