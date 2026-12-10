@@ -214,45 +214,33 @@ whether a finding depends on the algorithm. Section~\ref{sec:algorithms} describ
 %% ===========================================================================
 \section{Related Work}
 \label{sec:related}
-% - Plasticity loss: Lyle et al. 2023, 2024; Abbas et al. 2023; Dohare et al. 2024;
-%   Nikishin et al. 2022. Diagnostics: dormant neurons (Sokar et al. 2023), srank
-%   (Kumar et al. 2021), weight norm; rank diagnostics in Wang et al. 2026 (preprint).
-% - Other methods that could apply, and why we didn't use them:
-%   * Resets / ReDo / shrink-and-perturb / L2-to-init: interventions that fix plasticity
-%     loss; we ask whether architecture alone prevents it. ReDo used as a positive control.
-%   * Other equivariant architectures (weight-tied layers, steerable / group-conv nets,
-%     EMLP): symmetrization is exact for any base network, keeps the parameter count
-%     identical, and isolates "equivariance" from "different architecture". Weight-tied
-%     version left as future work.
-%   * Augmentation alone: included as a condition, since it is the obvious cheaper option.
-% - Equivariant RL: van der Pol et al. 2020; Mondal et al.; Wang et al. (equivariant Q).
-% - Closest work, and how we differ: Ma et al. 2024, COVERS, Ziyin (parameter
-%   symmetries), Bonicelli. None compares exact equivariance with augmentation against
-%   plasticity loss.
-\paragraph{Plasticity loss.} Networks trained on non-stationary targets lose the ability
-to learn: they warm-start poorly \citep{ash2020warm}, lose capacity as features collapse
-\citep{kumar2021implicit, lyle2023understanding, kumar2023maintaining}, develop dormant
-units \citep{sokar2023dormant}, and in the primacy-bias form fit later data worse than
-earlier data \citep{nikishin2022primacy}. Continual-learning studies find the loss in
-supervised and reinforcement settings alike \citep{abbas2023loss, dohare2024loss}, and
-disentangle its causes \citep{lyle2024disentangling}. We use ReDo-style resets of dormant
-units \citep{sokar2023dormant} only as a positive control: they are an intervention that
-fixes the loss, and our question is whether architecture alone prevents it. Diagnostics
-such as effective rank, dormant fraction and weight norm are common proxies; we test
-whether they track our probe.
+\paragraph{Plasticity loss.} Networks trained continually lose the ability to learn
+\citep{dohare2024loss,abbas2023loss}, and deep RL agents can overfit early experience
+\citep{nikishin2022primacy}. Proposed causes include growing weight norm, dormant neurons
+\citep{sokar2023dormant}, collapse of the feature rank \citep{kumar2021implicit} and
+changes in the loss landscape \citep{lyle2023understanding,lyle2024disentangling}. We use
+the first three as diagnostics. Known fixes mostly act on the weights: resets
+\citep{nikishin2022primacy}, ReDo, which reinitializes dormant neurons
+\citep{sokar2023dormant}, shrink-and-perturb \citep{ash2020warm}, regularization toward the
+initial weights \citep{kumar2023maintaining}, and LayerNorm \citep{lyle2024disentangling}.
+Our study does not compare these fixes; it asks whether the architecture alone prevents
+plasticity loss. ReDo serves as a positive control for the probe.
 
-\paragraph{Equivariant reinforcement learning.} Equivariant networks use a known symmetry
-of the task to share what is learned between mirrored states, which improves sample
-efficiency \citep{vanderpol2020mdp, mondal2020group, wang2022so2}, following group-equivariant
-networks in supervised learning \citep{cohen2016group, finzi2021practical}. Data
-augmentation is the cheaper alternative \citep{laskin2020rad}, so we include it as a
-condition. We obtain exact equivariance by symmetrizing any base network, which keeps the
-parameter count of the standard network and separates ``equivariant'' from ``a different
-architecture''; weight-tied or steerable layers are left to future work.
+\paragraph{Equivariance in RL.} Building symmetries into the policy or value network
+improves sample efficiency \citep{vanderpol2020mdp,mondal2020group,wang2022so2}. Exact
+equivariance can be obtained with group convolutions \citep{cohen2016group} or general
+equivariant layers \citep{finzi2021practical}. It can also be obtained, as here, by
+averaging a network's output over the group, known as symmetrization. We use
+symmetrization because it is exact for any base network and keeps the parameter count
+identical to the standard network. A weight-tied equivariant layer is left for future
+work.
 
-\paragraph{Closest work.} \citet{ma2024revisiting} study which modules of a visual RL agent
-lose plasticity and when, and find that interventions matter at particular training stages. To our knowledge no work compares exact equivariance with augmentation
-and with a standard network on plasticity loss itself, across more than one algorithm.
+\paragraph{Augmentation and plasticity.} Data augmentation teaches a symmetry without
+changing the network \citep{laskin2020rad}. In visual RL, data augmentation has been found
+to help maintain plasticity \citep{ma2024revisiting}. We include it as a condition, so that
+an effect of the architecture can be separated from an effect of training on mirrored
+data. To our knowledge, no prior work compares exact equivariance with augmentation as a
+defense against plasticity loss.
 
 %% ===========================================================================
 \section{Project Description}
@@ -771,22 +759,18 @@ change the algorithm after seeing the results.
 
 \subsection{Across algorithms}
 \label{sec:across}
-% One figure and one table comparing the three algorithms on the same outcomes.
-% Does every algorithm lose plasticity? Does equivariance help in any of them?
-% Is the learning-speed effect (recovery and fresh-network learning) shared?
-Table~\ref{tab:across} puts the three algorithms side by side. \emph{Does every algorithm
-lose plasticity?} Yes: the probe plasticity loss of the standard network is positive and
-clearly so in each (0.82, 0.71, 0.76; Figure~\ref{fig:across}), a factor of about two. In
-PQN the greedy return stays at its ceiling throughout, so the loss is visible on the probe
-and not in return (Figure~\ref{fig:across-return}). \emph{Does equivariance protect?} Not
-reliably: its effect on the probe has a different sign in each algorithm (none detectable in
-PQN, higher loss in SAC, lower in PPO), and the PPO effect rests on one contrast at 10 seeds.
-An architectural protection would not change sign with the algorithm. Where augmentation can
-be compared (PQN, SAC) it does at least as well as the equivariant network on the probe.
-\emph{Is the learning-speed effect shared?} Yes in direction: the equivariant network
-recovers faster after flips in all three (0.74, 0.56, 0.67 of the standard network's time)
-and learns faster from scratch in all three (0.65, 0.84, 0.70); augmentation matches it
-where it exists. We take the common finding to be that the symmetry speeds learning.
+Across all three algorithms (Figure~\ref{fig:across}; Tables~\ref{tab:main},
+\ref{tab:main_sac} and~\ref{tab:main_ppo}), the standard network loses plasticity on
+the probe: its loss is 0.82 (PQN), 0.71 (SAC) and 0.76 (PPO), so after continual
+training it fits the probe with 2.0 to 2.3 times the loss of a fresh network. After a
+task switch that swaps the action labels, the equivariant agent also recovers faster in
+all three, by a factor of 0.56 to 0.74, and fresh equivariant networks learn faster, by
+a factor of 0.65 to 0.84, so the built-in symmetry speeds up learning in all three
+algorithm families. The effect on plasticity loss differs: none detectable in PQN, more
+loss in SAC, and less in PPO. The PPO difference rests on one contrast (augmentation is
+missing for PPO), and the SAC result comes from shorter tasks (100k steps per task), so
+the effect is read as depending on the algorithm rather than as a general property of
+equivariance. Table~\ref{tab:across} gives the contrasts side by side.
 
 \begin{table*}[t]
 \centering
@@ -837,26 +821,23 @@ Speed, fresh & 0.65 [0.57, 0.72] & 0.84 [0.79, 0.90] & 0.70 [0.66, 0.74] \\
 \label{sec:ablations}
 
 \subsubsection{PQN.}
-% Figure 5 (exploratory, 5 seeds); full numbers in Appendix Table A2.
-% - ReDo: -0.08 and -0.09 vs. -0.90 / -0.92 without (p < 0.001): the probe detects a fix.
-%   Curves drift up toward +0.1 by tasks 15-19 -> "prevents over 20 tasks", not "eliminates".
-% - Matched compute (hidden 91): 0.91; Equiv - matched -0.08 [-0.33, 0.14].
-% - Agent vs. network reference: +0.05 [-0.13, 0.22]; the choice does not matter.
-% - LayerNorm off: Equiv - Std -0.46 [-1.14, 0.07], p = 0.09. Suggestive only; future work.
-The ablations are exploratory, with 5 seeds per block and no multiplicity correction, and
-all are measured as in the main grid (appendix Figure~\ref{fig:blocks} and table).
-\emph{ReDo} removes the loss: with it the standard and equivariant networks lose $-0.08$ and
-$-0.09$ against $0.90$ and $0.92$ without it ($p < 0.001$), so the probe can detect a fix. The
-curves drift up toward $+0.1$ by tasks 15--19, so ReDo prevents the loss over 20 tasks and
-we do not claim that it eliminates it. \emph{Matched compute}: a standard network with
-hidden size 91 loses 0.91, and the equivariant network differs from it by $-0.08$ [$-0.33$,
-$0.14$], so the effect of doubling the forward pass, which symmetrization does, is not
-hiding a difference. \emph{Reference}: an agent-level fresh start in place of a fresh
-network changes nothing ($+0.05$ [$-0.13$, $0.22$]). \emph{LayerNorm off}: the equivariant
-network loses less than the standard one by $-0.46$ [$-1.14$, $0.07$] ($p = 0.09$), which is
-suggestive only and not a finding; testing it needs more seeds. A width sweep from 32 to
-256 hidden units (appendix Figure~\ref{fig:width}) separates the two networks at no width,
-and wider networks lose no less.
+The blocks are not part of the two primary contrasts, so their $p$-values are not
+corrected for multiple comparisons; each uses 5 seeds, except the agent reference, which
+uses 10 (appendix Figure~\ref{fig:blocks} and Table~\ref{tab:blocks}). ReDo
+\citep{sokar2023dormant}, applied every 100k steps, removes the measured loss for both
+networks: $-0.08$ and $-0.09$, against 0.82 and 0.83 without it (differences $-0.90$ and
+$-0.92$, $p<0.001$). So the probe detects a known fix. The ReDo curves drift up toward
+about $+0.1$ by tasks 15--19, so ReDo prevents the loss over 20 tasks but may not
+eliminate it. Matched compute: a standard network of hidden size 91 loses 0.91, no less
+than the width-64 standard network, and the equivariant network does not differ from it
+($-0.08$ [$-0.33$, 0.14]). Reference: measuring the standard network against fresh
+agents rather than fresh networks changes its loss by $+0.05$ [$-0.13$, 0.22], so the
+choice of reference makes no detectable difference. LayerNorm off: with each arm
+measured against its own LayerNorm-off fresh networks, the standard network loses 0.49
+and the equivariant 0.03, a difference of $-0.46$ [$-1.14$, 0.07] ($p=0.09$). This is
+the only sign in PQN that equivariance protects against plasticity loss, and with 5
+seeds and an interval that includes 0, it is only suggestive. Across hidden widths 32
+to 256, no width separates the two networks (appendix Figure~\ref{fig:width}).
 
 \subsubsection{Discrete SAC.}
 % TEAMMATE (SAC): the same blocks as PQN (ReDo, equivariant + ReDo, LayerNorm off,
