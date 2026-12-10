@@ -1,0 +1,22 @@
+%% fig_tasks.tex: the continual task sequence, drawn in TikZ (adapted from poster panel 3).
+%% Included from main.tex with \input{fig_tasks}. Hand-written, not generated.
+%%
+%% One box per task; filled boxes are tasks with the action labels swapped (task seed 0,
+%% swap probability 0.5). Switching into or out of a swapped task is a flip: 9 flips in
+%% all, 5 of them in tasks 10-19. Swapped tasks: 5, 6, 8, 11, 12, 13, 16, 18, 19.
+\begin{tikzpicture}[font=\footnotesize, >=latex, x=0.4cm, y=0.4cm]
+    % analysis window, tasks 10-19
+    \fill[black!7] (9.6,-0.35) rectangle (19.5,1.25);
+    \node[anchor=south, black!65] at (14.55,1.25) {tasks 10--19: analysis window};
+    % one box per task; filled = action labels swapped
+    \foreach \i/\s in {0/0,1/0,2/0,3/0,4/0,5/1,6/1,7/0,8/1,9/0,10/0,11/1,12/1,13/1,14/0,15/0,16/1,17/0,18/1,19/1}{
+        \ifnum\s=1 \fill[black!60] (\i,0) rectangle +(0.8,0.8);
+        \else \draw[black!60, line width=0.6pt] (\i,0) rectangle +(0.8,0.8); \fi}
+    \foreach \i in {0,5,10,15,19} \node[below, inner sep=1.5pt] at (\i+0.4,-0.05) {\i};
+    % continual agent: one network across all tasks
+    \draw[->, line width=0.9pt] (0,-2.0) -- (19.9,-2.0);
+    \node[anchor=south west, inner sep=1pt] at (0,-1.95) {continual: one network keeps its weights across all 20 tasks};
+    % fresh reference: a new network on every task
+    \foreach \i in {0,...,19} \draw[->, line width=0.7pt, black!45] (\i,-3.6) -- +(0.8,0);
+    \node[anchor=south west, inner sep=1pt] at (0,-3.55) {fresh reference: a new network on every task};
+\end{tikzpicture}

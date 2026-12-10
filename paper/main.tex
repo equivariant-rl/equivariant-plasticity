@@ -178,6 +178,16 @@ contributions are:
 %   policy gradient / actor-critic (PPO). One short paragraph each.
 TODO
 
+\begin{figure}[t]
+    \centering
+    \input{fig_mirror}
+    \caption{CartPole's mirror symmetry. The mirror $g$ negates all four state values
+    (cart position $x$, cart velocity $\dot x$, pole angle $\theta$, pole angular velocity
+    $\dot\theta$), and the two action values swap, so the best action is mirrored too:
+    $Q^*(gs, \sigma a) = Q^*(s, a)$. The action values in the table are illustrative.}
+    \label{fig:mirror}
+\end{figure}
+
 %% ===========================================================================
 \section{Related Work}
 \label{sec:related}
@@ -229,6 +239,42 @@ TODO
 % - Continual agents keep their weights; reinit references start fresh on every task.
 % - Same task sequence (task_seed 0) for every algorithm and seed.
 TODO
+
+\begin{figure}[t]
+    \centering
+    \input{fig_tasks}
+    \caption{The task sequence, the same for every algorithm and seed (task seed 0). Each
+    box is a task with new physics and reward weights (Table~\ref{tab:tasks}); filled
+    boxes are tasks whose two actions are swapped, so ``push left'' pushes the cart right.
+    Each switch into or out of a swapped task reverses which action is correct: 9 such
+    flips, 5 of them in the analysis window. A task lasts 300k environment steps in PQN
+    and PPO and 100k in discrete SAC.}
+    \label{fig:tasks}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{What changes from task to task. Task 0 uses CartPole's defaults. For tasks
+1--19, each physics factor is drawn once, log-uniformly, from its range, and the reward
+weights $w_x, w_\theta$ from $U[0,1]$ (0 on task 0). The cart mass stays 1~kg. No change
+depends on the sign of a state value, so every task keeps the mirror symmetry.}
+\label{tab:tasks}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Parameter & Default & Factor & Range \\
+\midrule
+Gravity          & 9.8 m/s$^2$ & $\times$0.7--1.5 & 6.9--14.7 m/s$^2$ \\
+Pole mass        & 0.1 kg      & $\times$0.5--3   & 0.05--0.3 kg \\
+Pole half-length & 0.5 m       & $\times$0.5--2   & 0.25--1 m \\
+Push force       & 10 N        & $\times$0.7--1.5 & 7--15 N \\
+\midrule
+\multicolumn{4}{@{}l@{}}{Reward per step: $r = 1 - w_x |x| / 2.4 - w_\theta |\theta| / 0.2095$} \\
+\multicolumn{4}{@{}l@{}}{Action labels swapped with probability 0.5 per task} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Measuring plasticity}
 % - Primary: trainability probe. At the end of each task, train a copy of the network
@@ -554,6 +600,19 @@ change the algorithm after seeing the results.
     vs.\ augmentation vs.\ equivariant; IQM over seeds with 95\% bootstrap bands, in
     blocks of 5 tasks; shaded: tasks 10--19.}
     \label{fig:across}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_algorithms_return.pdf}
+    \caption{Greedy evaluation return of the continual agents across algorithms, averaged
+    over each task and then over blocks of 5 tasks; IQM over 10 seeds with 95\% bootstrap
+    bands; dotted line: the 500-step ceiling. (a) PQN stays at the ceiling. (b) Discrete
+    SAC (100k steps per task) stays below it, and the equivariant and augmented agents
+    earn more return than the standard one, although the equivariant network loses the
+    most plasticity on the probe (Figure~\ref{fig:across}). (c) PPO (no augmentation arm)
+    stays near the ceiling.}
+    \label{fig:across-return}
 \end{figure*}
 
 \subsection{Ablations and controls}
