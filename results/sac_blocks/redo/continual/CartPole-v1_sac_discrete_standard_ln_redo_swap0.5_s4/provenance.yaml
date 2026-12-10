@@ -1,10 +1,10 @@
-git_commit: aaf9507dfd689f650169c9cb95537b22f68f38dc
-git_dirty: false
+git_commit: 7d40d71b6c63eaf137baab7575761a5f8e846692
+git_dirty: true
 python: 3.12.16
 torch: 2.15.0
 gymnasium: 1.4.0
 numpy: 2.5.5
-hostname: c0587
-slurm_job_id: '12454539'
+hostname: c0616
+slurm_job_id: '12563187'
 slurm_array_task_id: '37'
-started: '2026-12-06T16:56:39'
+started: '2026-12-10T08:10:16'
