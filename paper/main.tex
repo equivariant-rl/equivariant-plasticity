@@ -507,14 +507,24 @@ Appendix A.
 \label{sec:experiments}
 
 \subsection{Setup}
-% How the experiments were chosen: pilots (docs/pqn/pilot_log.md) tuned task length and
-% flip schedule until standard PQN showed measurable plasticity loss (baseline check);
-% the probe, window (tasks 10-19), contrasts, and Holm correction were fixed in
-% docs/pqn/analysis_plan.md before the main grid ran. Acrobot dropped by its pre-set rule.
-% PQN: 3 conditions x 10 seeds x {continual, reinit} = 60 runs; blocks 45 runs at 5 seeds.
-% Every run at a tagged commit, all clean (docs/pqn/run_log.md). Hyperparameters: Appendix A.
-% SAC / PPO: same protocol (tasks, conditions, seeds, probe, analysis); run counts and commits.
-TODO
+The settings were chosen in pilot experiments with PQN. We changed the task length, the
+task changes and the number of update epochs until the standard PQN network showed
+measurable plasticity loss on the probe, as a baseline check, since no pilot setting
+showed it in return. For PQN and PPO, the probe, the analysis window (tasks 10--19), the
+contrasts and the Holm correction were then fixed in a written analysis plan before the
+main grid ran; SAC used the same protocol and analysis code, but its written plan was
+committed after its grid ran. Every algorithm runs the same main grid:
+$3$ conditions $\times$ $10$ seeds $\times$ \{continual, reinit\}, 60 runs, plus
+exploratory blocks at 5 seeds (Section~\ref{sec:ablations}). \emph{PQN}: 165 runs, all
+finished: 60 main, 45 blocks and a 60-run width sweep. \emph{Discrete SAC}: 105 runs at
+100k steps per task; the 5 agent-reference runs used 300k steps per task, unlike the
+rest, so they are set aside, leaving 100. \emph{PPO}: 105 runs; the 10 augmented
+continual runs crashed (Section~\ref{sec:ppo-results}), and their 10 fresh-network
+references are dropped with them, so we analyze 85, without the augmentation arm. Every
+run was launched from a tagged commit with no uncommitted changes (PQN
+\texttt{grid-pqn-v1}, \texttt{blocks-pqn-v1} and \texttt{sweep-pqn-v1}; SAC
+\texttt{grid-sac-v4}; PPO \texttt{grid-ppo-v1}); hyperparameters are in
+Appendix~\ref{app:hparams}.
 
 Code, configs, and the scripts that regenerate every figure and table:
 \url{https://github.com/equivariant-rl/equivariant-plasticity}.
