@@ -15,6 +15,11 @@ CS 5180 Reinforcement Learning project: Angie McGraw, Melanie Man, Mose Norman.
   still fit a new target after training on the sequence, compared with a fresh
   network.
 
+**Paper:** [paper/main.pdf](paper/main.pdf), tag `v1.1-paper`. In all three algorithms the
+standard network loses plasticity on the probe. Equivariance speeds learning in all three,
+but it does not reliably protect against plasticity loss: no detectable effect in PQN, more
+loss in SAC, less in PPO.
+
 ## Algorithms
 
 | File | Algorithm | Type | Owner |
@@ -86,22 +91,27 @@ with uncommitted or untracked files are marked dirty and excluded from the analy
 
 ## Reproducing our study
 
-With the run folders in `results/pqn_main/` and `results/pqn_blocks/` (download
-`pqn-raw-logs-v1.0-paper.tar.gz` from the `v1.0-paper` release and unpack it at the
-repo root with `tar -xzf`):
+The paper (tag `v1.1-paper`) uses the runs below. Download each archive and unpack it so
+the run folders sit under `results/`.
+
+| Algorithm | Run folders | Archive |
+|---|---|---|
+| PQN | `pqn_main/`, `pqn_blocks/` (tags `grid-pqn-v1`, `blocks-pqn-v1`, `sweep-pqn-v1`) | `pqn-raw-logs-v1.0-paper.tar.gz` from the `v1.0-paper` release; unpack at the repo root |
+| Discrete SAC | `sac_main/`, `sac_blocks/` (tag `grid-sac-v4`, 100k steps per task) | not published as an archive |
+| PPO | `ppo_main/`, `ppo_blocks/` (tag `grid-ppo-v1`) | `ppo-raw-logs-grid-ppo-v1.tar.gz` from the `grid-ppo-v1` release; unpack into `results/` |
 
 ```bash
-python -m scripts.make_figures --probe   # probe every run, then all analyses, figures, tables
-python -m scripts.make_figures           # same, reusing the existing probe.csv files
+python -m scripts.make_figures --algo pqn   # add --probe to re-probe every run first (slow)
+python -m scripts.make_figures --algo sac
+python -m scripts.make_figures --algo ppo
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-`make_figures` writes every figure to `paper/figures/` and every table to
-`paper/tables/`. For the other algorithms, add `--algo sac` or `--algo ppo`. 
-The fixed bootstrap seed makes reruns reproduce every table exactly.
+`make_figures` writes every figure to `paper/figures/` and every table to `paper/tables/`.
+The fixed bootstrap seed makes reruns reproduce every table exactly. To rerun the SAC grid
+itself, check out `grid-sac-v4`: the current `sac_main.yaml` is set to 300k steps per task.
 
-The pre-registered analysis is in `docs/pqn/analysis_plan.md`, and what was run, when,
-and at which commit is in `docs/pqn/run_log.md`.
+Analysis plans, pilot logs and run logs are in `docs/pqn/`, `docs/sac/` and `docs/ppo/`.
 
 ## License
 
