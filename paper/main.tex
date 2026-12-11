@@ -63,19 +63,6 @@
 
 %% ===========================================================================
 \begin{abstract}
-% 150-200 words. Numbers only from the logs (table_main, recovery_summary.csv).
-% - Plasticity loss: networks trained on a sequence of tasks lose the ability to learn new ones.
-% - Question: does building a task symmetry into the network (Z2 mirror equivariance) resist it?
-% - Method: PQN, discrete SAC, and PPO on 20 CartPole tasks with action flips; standard
-%   vs. data augmentation vs. exactly equivariant networks; trainability probe as the
-%   primary outcome (10 seeds).
-% - PQN result: all three lose plasticity by the same amount (Equiv - Std 0.00 [-0.19, 0.20]);
-%   equivariant and augmented agents re-learn after a flip faster (x0.74 [0.67, 0.82]), but
-%   fresh networks show the same speed-up (x0.65): a learning-speed effect, not protection.
-%   ReDo removes the loss (-0.08), so the probe can detect a fix.
-% - [SAC / PPO: one sentence each.]
-% - Takeaway (across all three algorithms): TODO once SAC and PPO results are in.
-%   PQN: equivariance speeds learning; it does not preserve plasticity.
 Neural networks trained on a sequence of tasks can lose plasticity: the ability of a
 network to keep learning new tasks. We ask whether building task symmetry into the network
 protects against plasticity loss. On a sequence of 20 CartPole tasks that change the physics
@@ -943,7 +930,7 @@ diverged, so only PQN and SAC support the comparison with augmentation. The abla
 blocks have 5 seeds and no multiplicity correction. The probe is one operationalization of
 plasticity, which fits a random target and so may not reflect how well the network learns
 a useful policy; the return-based gap is the other measure, and it did not show the equivariant
-network losing less in any algorithm. Finally, the PPO effect rests on a single corrected contrast, and a change in
+network losing less in any algorithm. Finally, the PPO effect rests on a single contrast, and a change in
 the sign of the effect across algorithms means we cannot say what drives it.
 
 \section{Conclusion}
@@ -957,7 +944,7 @@ PPO. What equivariance did do, in every algorithm, was speed learning, from scra
 after the actions were swapped; augmentation with mirrored data recovered most of that
 benefit where we could test it. A fix that targets plasticity directly, ReDo, removed the loss
 in PQN and SAC, which shows the probe can detect an improvement. Built-in symmetry is a
-sample-efficiency tool and not a defense against plasticity loss.
+sample-efficiency tool and not a reliable defense against plasticity loss.
 
 What we learned by doing the project: a recovery that looks like retained plasticity may
 only be fast learning, so each continual result needs a fresh-network control; return can
@@ -973,7 +960,7 @@ question.
 % Angie McGraw: PQN (implementation, experiments, analysis, figures, tables), shared
 % infrastructure (runner, networks, diagnostics, probe, analysis pipeline) [check].
 % Melanie Man: discrete SAC ...   Mose Norman: PPO ...
-\textbf{Angie McGraw} implemented and ran PQN, its experiments, analysis, figures and tables,
+\textbf{Angie McGraw} implemented and ran PQN, its experiments and ablations, analysis, figures and tables,
 and the shared infrastructure (runner, networks, diagnostics, probe and analysis pipeline).
 \textbf{Melanie Man} implemented and ran discrete SAC and its ablations and wrote its
 analysis. \textbf{Mose Norman} implemented and ran PPO and its ablations, diagnosed the
