@@ -997,8 +997,18 @@ augmentation arm's divergence, and wrote its analysis. All three wrote the paper
 $s + 1000k$, so fresh networks differ across tasks and seeds. The task sequence uses its
 own seed (task seed 0).
 
+\clearpage
 \section{Additional results}
 \label{app:results}
+This appendix gives the secondary results for each algorithm. Diagnostics at the end of
+each task: Figures~\ref{fig:diagnostics}, \ref{fig:diagnostics-sac}
+and~\ref{fig:diagnostics-ppo} and Tables~\ref{tab:diagnostics}, \ref{tab:diagnostics_sac}
+and~\ref{tab:diagnostics_ppo}. Training return after task switches, for continual agents
+after flips and for fresh networks after every switch: Figures~\ref{fig:recovery},
+\ref{fig:sac-recovery} and~\ref{fig:ppo-recovery}. Probe plasticity loss in the extra
+blocks: Figures~\ref{fig:blocks}, \ref{fig:sac-blocks} and~\ref{fig:ppo-blocks} and
+Tables~\ref{tab:blocks}, \ref{tab:blocks_sac} and~\ref{tab:blocks_ppo}, with the PQN width
+sweep in Figure~\ref{fig:width}.
 
 \begin{figure*}[tbp]
     \centering
@@ -1018,18 +1028,18 @@ own seed (task seed 0).
 
 \begin{figure*}[tbp]
     \centering
-    \includegraphics[width=\textwidth]{figures/fig_diagnostics_ppo.pdf}
-    \caption{Diagnostics of the actor at the end of each task (PPO). Thick lines with 95\%
-    bootstrap bands: continual agents; thin faded lines: fresh networks.}
-    \label{fig:diagnostics-ppo}
-\end{figure*}
-
-\begin{figure*}[tbp]
-    \centering
     \includegraphics[width=\textwidth]{figures/fig_diagnostics_sac.pdf}
     \caption{Diagnostics at the end of each task (discrete SAC, critic $Q_1$). Thick lines
     with 95\% bootstrap bands: continual agents; thin faded lines: fresh networks.}
     \label{fig:diagnostics-sac}
+\end{figure*}
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_diagnostics_ppo.pdf}
+    \caption{Diagnostics of the actor at the end of each task (PPO). Thick lines with 95\%
+    bootstrap bands: continual agents; thin faded lines: fresh networks.}
+    \label{fig:diagnostics-ppo}
 \end{figure*}
 
 \begin{figure*}[tbp]
@@ -1046,6 +1056,15 @@ own seed (task seed 0).
 
 \begin{figure*}[tbp]
     \centering
+    \includegraphics[width=\textwidth]{figures/fig_recovery_sac.pdf}
+    \caption{Training return against steps since a task switch (discrete SAC, tasks 10--19).
+    (a) Continual agents after switches that flip the action labels. (b) Fresh networks
+    after every switch. IQM over 10 seeds with 95\% bootstrap bands.}
+    \label{fig:sac-recovery}
+\end{figure*}
+
+\begin{figure*}[tbp]
+    \centering
     \includegraphics[width=\textwidth]{figures/fig_recovery_ppo.pdf}
     \caption{Training return against steps since a task switch (PPO, tasks 10--19).
     (a) Continual agents after switches that flip the action labels. (b) Fresh networks
@@ -1053,15 +1072,6 @@ own seed (task seed 0).
     threshold used for recovery time, which is measured per switch and averaged on a log
     scale, so it need not match where these averaged curves cross the line.}
     \label{fig:ppo-recovery}
-\end{figure*}
-
-\begin{figure*}[tbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_recovery_sac.pdf}
-    \caption{Training return against steps since a task switch (discrete SAC, tasks 10--19).
-    (a) Continual agents after switches that flip the action labels. (b) Fresh networks
-    after every switch. IQM over 10 seeds with 95\% bootstrap bands.}
-    \label{fig:sac-recovery}
 \end{figure*}
 
 \begin{figure*}[tbp]
