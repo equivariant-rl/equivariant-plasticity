@@ -37,7 +37,6 @@
 
 \setcounter{secnumdepth}{2}    % numbered sections, so "Section 4" references work
 
-% Placeholders: grep for TODO, \teammate and \confirm before submitting
 \newcommand{\teammate}[1]{\textbf{[#1]}}
 \newcommand{\confirm}[1]{\textbf{[#1 (to confirm)]}}  % a phrase still to be checked
 \newcommand{\placeholderfig}[2]{\fbox{\parbox[c][#1][c]{0.95\linewidth}{\centering\small #2}}}
@@ -89,21 +88,6 @@ loss.
 %% ===========================================================================
 \section{Introduction}
 \label{sec:intro}
-% - Plasticity loss in continual RL; why it matters.
-% - Equivariance is a natural candidate: weight sharing across mirrored inputs and a
-%   smaller effective hypothesis space; no prior test of it against plasticity loss.
-% - Return can stay at the ceiling while plasticity is lost (Figure 1), so we measure
-%   trainability directly with a probe.
-% - Three algorithms, one per author (course requirement): value-based without replay
-%   (PQN), off-policy maximum-entropy actor-critic (discrete SAC), on-policy actor-critic (PPO).
-% - Contributions (bulleted):
-%   1. A controlled comparison: standard / augmentation / exact equivariance, matched
-%      hyperparameters, with matched-compute and reference controls.
-%   2. PQN: a null on the primary outcome, with CIs tight enough to rule out large effects.
-%   3. A decomposition: faster recovery after flips is explained by faster learning from
-%      scratch (fresh-network control).
-%   4. Validation: ReDo removes the measured loss, so the probe detects a known fix.
-%   5. [SAC / PPO: whether the PQN picture holds across algorithm families.]
 A network trained on one task after another gradually loses the ability to learn the next
 one. This \emph{plasticity loss} has been observed in supervised continual learning and in
 deep reinforcement learning
@@ -157,12 +141,6 @@ contributions are:
 %% ===========================================================================
 \section{Background}
 \label{sec:background}
-% - Continual RL as a sequence of MDPs M_0, ..., M_{K-1}; plasticity = ability to fit new targets.
-% - CartPole's mirror symmetry: g negates the state (x, xdot, theta, thetadot) and sigma
-%   swaps the two actions; Q*(g s, sigma a) = Q*(s, a). Action-flip tasks stay symmetric
-%   (derivation in the checklist's Method item: uses sigma o sigma = id).
-% - Q-learning with lambda-returns (PQN builds on it); maximum-entropy RL (SAC);
-%   policy gradient / actor-critic (PPO). One short paragraph each.
 \paragraph{Continual RL and plasticity.} In continual reinforcement learning an agent faces a
 sequence of Markov decision processes $\mathcal{M}_0, \dots, \mathcal{M}_{K-1}$ and keeps
 its weights from one to the next. Plasticity is the network's ability to keep fitting new
@@ -176,7 +154,9 @@ $(x, \dot x, \theta, \dot\theta)$, and the action permutation $\sigma$ swaps ``p
 and ``push right'' (Figure~\ref{fig:mirror}). The dynamics and the reward are unchanged
 by this pair, so the optimal action values satisfy $Q^*(gs, \sigma a) = Q^*(s, a)$ and
 the optimal policy is mirrored with the state. A task that swaps the two action labels
-keeps this symmetry, because $\sigma \circ \sigma = \mathrm{id}$: the agent faces the same
+keeps this symmetry, because the label swap is the same permutation $\sigma$ that the
+mirror applies to the actions, and applying it before or after the mirror gives the same
+result: the agent faces the same
 problem with the labels exchanged, which is why such a switch makes the old policy exactly
 wrong and tests plasticity without breaking the symmetry.
 
@@ -234,15 +214,6 @@ defense against plasticity loss.
 \label{sec:method}
 
 \subsection{Equivariance by symmetrization}
-% - Three conditions: standard MLP (hidden 64, LayerNorm); augmentation (each minibatch
-%   doubled with mirrored transitions); equivariant by symmetrization (Figure 2):
-%       Q(s) = 1/2 [ f(s) + P f(g s) ],   P swaps the two action outputs.
-%   Proof: Q(g s) = 1/2 [f(g s) + P f(s)] = P Q(s), since g^2 = id and P^2 = id.
-% - Same parameter count as standard; twice the forward compute -> matched-compute control.
-% - Function-space averaging (equivariant) vs. loss-space averaging (augmentation).
-% - The same wrapper applies to any network: Q-network (PQN), actor and critics (SAC),
-%   policy and value (PPO). [Teammates: state what is symmetrized in your algorithm;
-%   a value network is invariant, Q and policy logits are equivariant.]
 We compare three networks of the same base architecture, a two-layer MLP with 64 hidden
 units and LayerNorm \citep{ba2016layernorm}. The \emph{standard} network is the base
 network $f$. The \emph{augmented} network is the same $f$, trained on minibatches doubled
@@ -273,10 +244,6 @@ Q-network in PQN, the actor and both critics in SAC, and in PPO the actor
 \end{figure}
 
 \subsection{Continual task sequence}
-% - 20 tasks of 300k steps; each task changes physics parameters and may flip the
-%   action labels (flip switches: the old policy is exactly wrong).
-% - Continual agents keep their weights; reinit references start fresh on every task.
-% - Same task sequence (task_seed 0) for every algorithm and seed.
 Each agent trains on a sequence of 20 CartPole tasks \citep{barto1983neuronlike,
 brockman2016gym}. A task changes the physics (gravity, pole mass, pole length and push
 force), the reward weights that penalize cart displacement and pole angle, and with
@@ -433,12 +400,6 @@ mirror image with the same $\lambda$-return target, which doubles the minibatch.
 \end{algorithm}
 
 \subsubsection{Discrete SAC (Melanie Man).}
-% TEAMMATE (SAC): one paragraph on discrete SAC (Christodoulou 2019) and your continual version.
-% - Which networks are symmetrized: actor logits and both critics equivariant (swap).
-% - Replay buffer at a task switch: kept, flushed, or task-tagged? (matters for plasticity)
-% - Augmentation: mirrored transitions in the buffer or at sampling time?
-% - Entropy temperature: fixed or learned; target entropy; target-network update rate.
-% - Which network the trainability probe uses (e.g. one critic).
 
 SAC~\citep{haarnoja2018sac} is our off-policy actor--critic algorithm, in its
 discrete-action form~\citep{christodoulou2019sac}. It maximizes return plus an
@@ -506,13 +467,6 @@ the probe's targets. Hyperparameters are in Appendix A.
 \end{algorithm}
 
 \subsubsection{PPO (Mose Norman).}
-% TEAMMATE (PPO): one paragraph on PPO (Schulman et al. 2017) and your continual version.
-% - Which networks are symmetrized: policy logits equivariant (swap), value invariant.
-% - How augmentation is applied (mirrored states in the PPO loss; advantages reused?).
-% - Differences from the standard implementation (e.g., CleanRL): lr schedule, entropy
-%   coefficient, GAE settings, what happens to the optimizer at a task switch.
-% - Which network the trainability probe uses (scripts/trainability_probe.py currently
-%   takes networks()["q"]; PPO needs a choice, e.g. the value network).
 PPO~\citep{schulman2017ppo} is our on-policy algorithm: it updates only on the rollout
 just collected by the current policy and then discards it, using a clipped surrogate
 objective so that one rollout can be reused for several epochs, with advantages from
@@ -690,7 +644,6 @@ not specific to exact equivariance, and it coexists with a higher probe loss.
 
 \subsection{PPO results}
 \label{sec:ppo-results}
-% TEAMMATE (PPO): same outcomes and figure layout as SAC.
 Standard and equivariant PPO each ran 10 seeds, continual and with a fresh network per
 task (Table~\ref{tab:main_ppo}). Standard PPO loses trainability: its probe plasticity
 loss is 0.76 [0.70, 0.81] on the log scale, so a continual network fits the probe's targets
@@ -827,8 +780,6 @@ seeds and an interval that includes 0, it is only suggestive. Across hidden widt
 to 256, no width separates the two networks (appendix Figure~\ref{fig:width}).
 
 \subsubsection{Discrete SAC.}
-% TEAMMATE (SAC): the same blocks as PQN (ReDo, equivariant + ReDo, LayerNorm off,
-% matched compute, agent reference), 5 seeds each, labelled exploratory.
 The same five blocks as for PQN, with standard and equivariant networks only (5 seeds per
 block, exploratory, no multiplicity correction; appendix Figure~\ref{fig:sac-blocks} and
 table). \emph{ReDo} removes the loss, as in PQN: $-0.53$ [$-0.67$, $-0.44$] for the standard
@@ -847,7 +798,6 @@ ReDo, again does so for both networks, and none of the others suggests that the
 equivariant network's higher loss is an artifact of compute or normalization.
 
 \subsubsection{PPO.}
-% TEAMMATE (PPO): as for SAC.
 The same five blocks as for PQN, with standard and equivariant networks only (5 seeds per
 block, exploratory, no multiplicity correction; appendix Figure~\ref{fig:ppo-blocks} and
 table), all measured as in the main grid. Nothing here rests on one contrast alone.
@@ -866,11 +816,6 @@ the blocks as consistent with the main result, and not as a separate finding: th
 intervention that worked for PQN, ReDo, does not here.
 
 \subsection{When equivariance helps, and when it does not}
-% Helps: learning speed, from scratch and after flips (x0.65, x0.74), at no parameter
-% cost; augmentation gets nearly all of it (x0.98 after flips).
-% Does not help: plasticity itself; the probe loss rises the same in all three.
-% Possible exception: without LayerNorm (-0.46, p = 0.09, 5 seeds); untested with enough seeds.
-% [SAC / PPO: does the same split hold?]
 \emph{Helps: learning speed.} In all three algorithms the equivariant network reaches a
 good return faster, from scratch (ratios 0.65, 0.84, 0.70 of the standard network's time) and
 after action flips (0.74, 0.56, 0.67), at no parameter cost. Where augmentation can be
@@ -878,7 +823,8 @@ compared it gets nearly all of the recovery speed-up (PQN: equivariant is $\time
 of augment; SAC: $\times 1.09$), so exact equivariance adds little over the cheaper option
 there.
 \emph{Does not help: plasticity itself.} The probe loss of the standard network is about
-2 on the ratio scale in each algorithm and equivariance moves it by an amount and in a
+twice a fresh network's in each algorithm (0.71 to 0.82 on the log scale), and
+equivariance changes it by an amount and in a
 direction that depend on the algorithm: nothing detectable in PQN, more in SAC, less in
 PPO. Since fresh equivariant networks also learn faster, a faster recovery after a flip is
 not evidence of retained plasticity; the continual-minus-fresh comparisons are what the
@@ -890,18 +836,13 @@ tasks and the replay buffer, and the three algorithms differ in too many ways fo
 which.
 
 \subsection{Diagnostics}
-% No diagnostic tracks the probe once task index is removed (srank r = 0.02,
-% weight norm 0.06, dormant -0.10). Weight norm grows 20 -> 42-44 in continual agents,
-% flat in fresh ones. srank/dormant swing with the task. Appendix Figure A2, Table A1.
-% Equivariance check: error exactly 0 at all 400 checkpoints; standard median 5.8%
-% (96.3% greedy-action agreement), augment 2.4% (97.5%).
 No diagnostic tracks the probe consistently (Appendix, Figures~\ref{fig:diagnostics},
-\ref{fig:diagnostics-ppo} and \ref{fig:diagnostics-sac}). After removing the task index, the
-partial correlation of the probe loss with the stable rank is 0.02 in PQN, 0.16 in PPO and
-$-0.46$ in SAC; with the dormant fraction $-0.10$, $-0.30$ and $0.34$; with the weight
-norm $0.06$, $0.31$ and $-0.28$. The signs disagree across algorithms, so none of the
+\ref{fig:diagnostics-sac} and~\ref{fig:diagnostics-ppo}). After removing the task index, the
+partial correlation of the probe loss with the stable rank is 0.02 in PQN, $-0.46$ in SAC and
+0.16 in PPO; with the dormant fraction $-0.10$, $0.34$ and $-0.30$; with the weight
+norm $0.06$, $-0.28$ and $0.31$. The signs disagree across algorithms, so none of the
 three is a usable stand-in for the probe. Weight norm grows in continual agents and not in
-fresh ones (PQN from 20 to 42--44; SAC 28--30 against 17), while the stable
+fresh ones (PQN from about 20 to 41--44; SAC 28--30 against 17), while the stable
 rank and dormant fraction swing with the task in every line. As a check on the
 implementation, the equivariant networks' outputs agree with their swapped outputs exactly:
 relative error 0 and the mirrored greedy action always the same at all 400 checkpoints of
@@ -915,9 +856,6 @@ in recovery but not in the probe.
 \FloatBarrier
 \section{Limitations}
 \label{sec:limitations}
-% CartPole only (Acrobot dropped by its pre-set rule); one symmetry (Z2); MLPs only;
-% symmetrization as the only form of equivariance; hyperparameters tuned for the standard
-% network; 5 seeds for the blocks; the probe is one operationalization of plasticity.
 Our study is narrow, and its limits matter for how far the conclusion reaches. It uses
 one environment, CartPole, with one symmetry, a mirror ($\mathbb{Z}_2$), and small MLPs;
 a second environment, Acrobot, was dropped by a rule fixed in advance. Equivariance is
@@ -935,7 +873,6 @@ the sign of the effect across algorithms means we cannot say what drives it.
 
 \section{Conclusion}
 \label{sec:conclusion}
-% Summary of results, and what we learned by doing the project (the course asks for both).
 We asked whether building a mirror symmetry into a network protects it against plasticity
 loss over a sequence of CartPole tasks. All three algorithms we tried lose plasticity, by
 a factor of about two on a trainability probe, and exact equivariance did not protect
@@ -956,10 +893,6 @@ equivariant layers, other symmetries and environments, and more seeds for the La
 question.
 
 \section{Contributions}
-% Course requirement: each student's algorithm and contribution, stated as actually done.
-% Angie McGraw: PQN (implementation, experiments, analysis, figures, tables), shared
-% infrastructure (runner, networks, diagnostics, probe, analysis pipeline) [check].
-% Melanie Man: discrete SAC ...   Mose Norman: PPO ...
 \textbf{Angie McGraw} implemented and ran PQN, its experiments and ablations, analysis, figures and tables,
 and the shared infrastructure (runner, networks, diagnostics, probe and analysis pipeline).
 \textbf{Melanie Man} implemented and ran discrete SAC and its ablations and wrote its
@@ -974,7 +907,6 @@ augmentation arm's divergence, and wrote its analysis. All three wrote the paper
 
 \section{Hyperparameters and task sequence}
 \label{app:hparams}
-% PQN hyperparameters: generated from the runs' saved configs (table); task parameters;
 \input{tables/table_hyperparameters}
 \algtable{table_hyperparameters_sac}{Discrete SAC hyperparameters}
 \algtable{table_hyperparameters_ppo}{PPO hyperparameters}
